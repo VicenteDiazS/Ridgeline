@@ -560,6 +560,8 @@ export async function refreshGarageBackups(options = {}) {
 }
 
 export async function initGarageCloudSync(options = {}) {
+  // Keep the local records usable without waiting for a guaranteed network failure.
+  if (navigator.onLine === false) return false;
   if (remoteInitPromise) {
     return remoteInitPromise;
   }

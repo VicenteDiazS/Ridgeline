@@ -2336,66 +2336,120 @@ if (!renderer) {
     ]).finally(() => clearTimeout(timer));
   }
 
-  async function loadSavedTruck(url) {
-    const request = new Request(new URL(url, location.href).href);
-    let cache;
-    let data;
-    let fromCache = false;
-    try {
-      cache = await storageDeadline(caches.open("ridgeline-models-v1"));
-      const saved = await storageDeadline(cache.match(request));
-      if (saved) {
-        data = await storageDeadline(saved.arrayBuffer());
-        validateTruckData(data);
-        fromCache = true;
-      }
-    } catch (error) {
-      console.warn("Saved model unavailable", error);
-      data = undefined;
-      if (cache) cache.delete(request).catch(() => {});
-    }
+  function tellTruckReadiness(message) {
+    const status = document.getElementById("truck-offline-readiness");
+    if (status) status.textContent = message;
+  }
 
-    if (!data) {
-      // The page owns this download and save, including on its first visit.
-      // Avoid a second 56 MB response clone/write in the service worker.
+  async function readCachedTruck(cache, request) {
+    if (!cache) return undefined;
+    try {
+      const saved = await storageDeadline(cache.match(request));
+      if (!saved) return undefined;
+      const data = await storageDeadline(saved.arrayBuffer());
+      try {
+        validateTruckData(data);
+      } catch (error) {
+        cache.delete(request).catch(() => {});
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      // A storage timeout does not prove the saved model is corrupt.
+      console.warn("Saved model unavailable", error);
+      return undefined;
+    }
+  }
+
+  async function downloadTruck(request) {
+    const controller = new AbortController();
+    let timer;
+    const resetDeadline = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => controller.abort(), 15000);
+    };
+    resetDeadline();
+    try {
       const response = await fetch(new Request(request, {
-        headers: { "X-Ridgeline-Model-Download": "page" }
+        headers: { "X-Ridgeline-Model-Download": "page" },
+        signal: controller.signal
       }));
-      if (!response.ok) throw new Error("Truck download failed (HTTP " + response.status + ").");
-      // Network Content-Length may describe compressed bytes. The GLB header
-      // gives the full, decoded file size used by the progress reader.
+      if (!response.ok || response.status === 206) throw new Error("Truck download failed (HTTP " + response.status + ").");
+      // The GLB header, not HTTP Content-Length, is the decoded size.
       let total = 0;
       let loaded = 0;
       const prefix = new Uint8Array(12);
       let prefixLength = 0;
-      const stream = response.body?.pipeThrough(new TransformStream({
-        transform(chunk, controller) {
-          if (prefixLength < 12) {
-            const part = chunk.subarray(0, 12 - prefixLength);
-            prefix.set(part, prefixLength);
-            prefixLength += part.length;
-            if (prefixLength === 12) {
-              const header = new DataView(prefix.buffer);
-              if (header.getUint32(0, true) === 0x46546c67) total = header.getUint32(8, true);
+      const stream = response.body && typeof TransformStream !== "undefined"
+        ? response.body.pipeThrough(new TransformStream({
+          transform(chunk, output) {
+            resetDeadline();
+            if (prefixLength < 12) {
+              const part = chunk.subarray(0, 12 - prefixLength);
+              prefix.set(part, prefixLength);
+              prefixLength += part.length;
+              if (prefixLength === 12) {
+                const header = new DataView(prefix.buffer);
+                if (header.getUint32(0, true) === 0x46546c67) total = header.getUint32(8, true);
+              }
             }
+            loaded += chunk.byteLength;
+            updateModelProgress({ loaded, total });
+            output.enqueue(chunk);
           }
-          loaded += chunk.byteLength;
-          updateModelProgress({ loaded, total });
-          controller.enqueue(chunk);
-        }
-      }));
-      data = await (stream ? new Response(stream) : response).arrayBuffer();
+        }))
+        : null;
+      const data = await (stream ? new Response(stream) : response).arrayBuffer();
       validateTruckData(data);
-      if (cache) {
+      return data;
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("The truck download stalled. Reconnect and try again.");
+      throw error;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadSavedTruck(urls) {
+    const requests = urls.map((url) => new Request(new URL(url, location.href).href));
+    let cache;
+    if ("caches" in window) {
+      cache = await storageDeadline(caches.open("ridgeline-models-v1")).catch(() => undefined);
+    }
+    let request = requests[0];
+    let data = await readCachedTruck(cache, request);
+    let savedToDevice = Boolean(data);
+    const useSavedAlternate = async () => {
+      const alternate = await readCachedTruck(cache, requests[1]);
+      if (alternate) {
+        request = requests[1];
+        data = alternate;
+        savedToDevice = true;
+      }
+    };
+
+    if (!data && navigator.onLine === false) {
+      await useSavedAlternate();
+      if (!data) throw new Error("The full 3D truck isn't saved yet. Open this page on Wi-Fi and let it finish loading once.");
+    }
+    if (!data) {
+      try {
+        data = await downloadTruck(request);
+      } catch (error) {
+        // Don't start a second large download on a weak connection.
+        await useSavedAlternate();
+        if (!data) throw error;
+      }
+      if (cache && !savedToDevice) {
         modelProgress.heading.textContent = "Saving your truck";
         modelProgress.detail.textContent = "Keeping the full-quality model on this device…";
         try {
           await storageDeadline(cache.put(request, new Response(data, {
             headers: { "Content-Type": "model/gltf-binary", "Content-Length": String(data.byteLength) }
           })));
+          savedToDevice = true;
         } catch (error) {
           console.warn("Could not confirm offline model save", error);
-          cache = undefined;
         }
       }
     }
@@ -2403,18 +2457,18 @@ if (!renderer) {
     modelProgress.track.removeAttribute("aria-valuenow");
     modelProgress.track.classList.add("is-indeterminate");
     modelProgress.heading.textContent = "Preparing your truck";
-    modelProgress.detail.textContent = fromCache
-      ? "Loaded from this device · Preparing the 3D view"
-      : cache ? "Saved on this device · Preparing the 3D view"
+    modelProgress.detail.textContent = savedToDevice
+      ? "Saved on this device · Preparing the 3D view"
       : "Preparing the 3D view · Offline save unavailable";
-    return modelLoader.parseAsync(data, new URL(".", request.url).href);
+    const gltf = await modelLoader.parseAsync(data, new URL(".", request.url).href);
+    return { gltf, savedToDevice };
   }
 
   function showTruckError(error) {
     console.error("Truck viewer failed", error);
     viewerStatus.hidden = false;
     viewerStatus.classList.remove("truck-load");
-    viewerStatus.textContent = "Truck could not be displayed: " +
+    viewerStatus.textContent = "Full 3D view unavailable. " +
       (error?.message || String(error)) + " ";
     const retry = document.createElement("button");
     retry.type = "button";
@@ -2428,12 +2482,17 @@ if (!renderer) {
     showTruckError(new Error("The browser lost its 3D graphics context. Reopen the viewer to try the saved model again."));
   });
 
-  async function loadPrimaryModel(index = 0) {
-    beginModelProgress(index);
+  async function loadPrimaryModel() {
+    beginModelProgress(0);
     try {
-      const gltf = await loadSavedTruck(primaryModelUrls[index]);
+      const { gltf, savedToDevice } = await loadSavedTruck(primaryModelUrls);
       await prepareLoadedModel(gltf.scene);
+      tellTruckReadiness(savedToDevice
+        ? "Full 3D truck saved for offline use on this device."
+        : "Full 3D truck loaded, but this device couldn't confirm the offline save.");
     } catch (error) {
+      setFallbackVisualsVisible(true);
+      tellTruckReadiness("Full 3D truck not confirmed offline. Open this page on Wi-Fi and let it finish loading.");
       showTruckError(error);
     }
   }

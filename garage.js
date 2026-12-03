@@ -3626,6 +3626,11 @@ function setCloudStatus(text) {
 }
 
 function updateCloudStatusFromState() {
+  if (navigator.onLine === false) {
+    setCloudStatus("Offline: showing Garage records already saved on this device. Cloud sync needs a connection.");
+    return;
+  }
+
   const state = getGarageCloudState();
   if (!state.configured) {
     setCloudStatus("Cloud sync status: local-only mode. Supabase config missing.");
@@ -3657,6 +3662,10 @@ function updateCloudStatusFromState() {
 }
 
 async function retryCloudSyncNow() {
+  if (navigator.onLine === false) {
+    updateCloudStatusFromState();
+    return;
+  }
   setCloudStatus("Cloud sync status: retrying...");
   setGarageCloudEnabled(true);
   const ok = await initGarageCloudSync();
@@ -3679,6 +3688,11 @@ window.addEventListener("ridgeline:storage-hydrated", () => {
 
 window.addEventListener("ridgeline:quick-capture-saved", () => {
   renderGaragePage();
+});
+
+window.addEventListener("offline", updateCloudStatusFromState);
+window.addEventListener("online", () => {
+  setCloudStatus("Connection restored. Tap Retry Cloud Sync to check for newer records.");
 });
 
 renderGaragePage();

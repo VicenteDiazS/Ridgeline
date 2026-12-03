@@ -157,8 +157,14 @@ export async function initOwnerAuth() {
     }
 
     try {
-      const session = sessionExpired(stored) ? await refreshStoredSession(stored) : stored;
-      setSession(session, session.user || stored.user || null);
+      if (sessionExpired(stored) && navigator.onLine === false) {
+        // An expired token cannot unlock owner writes. Leave the saved login
+        // intact so the browser can refresh it the next time it opens online.
+        state.lastError = "Reconnect to refresh your owner sign-in.";
+      } else {
+        const session = sessionExpired(stored) ? await refreshStoredSession(stored) : stored;
+        setSession(session, session.user || stored.user || null);
+      }
     } catch (error) {
       state.lastError = error.message;
       clearSession();

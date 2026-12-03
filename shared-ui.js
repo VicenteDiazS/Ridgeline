@@ -1050,15 +1050,6 @@ async function refreshServiceWorkerRegistrations() {
   );
 }
 
-async function clearBrowserCaches() {
-  if (!("caches" in window)) {
-    return;
-  }
-
-  const keys = await caches.keys();
-  await Promise.all(keys.filter((key) => key !== "ridgeline-models-v1").map((key) => caches.delete(key)));
-}
-
 async function triggerLiveRefresh(setStatus) {
   setStatus("Refreshing saved data from Supabase and backup hooks...");
 
@@ -1071,7 +1062,6 @@ async function triggerLiveRefresh(setStatus) {
 
   try {
     await refreshServiceWorkerRegistrations();
-    await clearBrowserCaches();
     navigator.serviceWorker?.controller?.postMessage({ type: "RIDGELINE_BYPASS_NEXT_NAV" });
   } catch {}
 
