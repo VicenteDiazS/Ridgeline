@@ -24352,3 +24352,221 @@ body.site-menu-open .quick-capture-fab,
 body.site-menu-open .context-action-bar,
 body.site-menu-open .page-action-bar,
 body.site-menu-open .back-to-map { visibility: hidden !important; pointer-events: none !important; }
+
+/* Ridgeline home: single focal point with a compact, predictable action row. */
+body.ridgeline-home {
+  --home-line: rgba(135, 189, 218, .23);
+  --home-ink: #edf6fc;
+  --home-muted: #a8c0d1;
+  --home-accent: #90dfef;
+  --home-card: #12212c;
+  --home-card-hover: #19313e;
+}
+body.ridgeline-home[data-site-theme="light"] {
+  --home-line: #bbd3e1;
+  --home-ink: #172e41;
+  --home-muted: #405c70;
+  --home-accent: #125e76;
+  --home-card: #f6fbfe;
+  --home-card-hover: #e3f2f9;
+}
+body.ridgeline-home .topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  gap: 8px;
+  min-height: 58px;
+}
+body.ridgeline-home .topbar .brand {
+  font-size: clamp(1.12rem, 5vw, 1.45rem);
+  text-wrap: nowrap;
+  padding: 0;
+}
+body.ridgeline-home .topbar .topbar-actions { display: flex; flex-wrap: nowrap; gap: 6px; }
+body.ridgeline-home .topbar .topbar-actions > :is([data-open-search], [data-open-site-menu]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  justify-content: center;
+}
+body.ridgeline-home .topbar .topbar-actions > :not([data-open-search], [data-open-site-menu]),
+body.ridgeline-home .topbar :is(.topnav, .header-quick-nav),
+body.ridgeline-home :is(.route-strip, .mobile-nav-accordion, .page-section-rail, .context-action-bar, .view-mode-rail),
+body.ridgeline-home #viewer :is(.hud-side, .hud-bottombar) { display: none; }
+body.ridgeline-home main > #viewer:first-child {
+  min-height: 0;
+  padding: clamp(10px, 2.5vw, 24px);
+  border-color: var(--home-line);
+}
+body.ridgeline-home .home-drive-header {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: .6rem 1.1rem;
+  align-items: end;
+  margin-bottom: 12px;
+}
+body.ridgeline-home .home-drive-header h1 {
+  font-size: clamp(1.55rem, 6vw, 2.65rem);
+  line-height: 1.08;
+  color: var(--home-ink);
+  letter-spacing: -.036em;
+  margin: 0;
+}
+body.ridgeline-home .home-drive-header p { margin: 0; }
+body.ridgeline-home .home-drive-header .eyebrow {
+  color: var(--home-accent);
+  font-size: .8rem;
+  margin-bottom: .25rem;
+}
+body.ridgeline-home .home-drive-header > p {
+  color: var(--home-muted);
+  font-size: .875rem;
+  text-align: right;
+  max-width: 16ch;
+}
+body.ridgeline-home main > #viewer:first-child .viewer-layout {
+  grid-template-areas: "stage inspector" "actions inspector";
+  grid-template-columns: minmax(0, 1fr) minmax(270px, 28%);
+  align-items: start;
+  gap: 12px;
+}
+body.ridgeline-home main > #viewer:first-child .viewer-stage {
+  grid-area: stage;
+  min-height: clamp(395px, 65svh, 720px);
+  border-radius: 18px;
+  border-color: var(--home-line);
+}
+body.ridgeline-home .viewer-layout > .inspector-panel {
+  grid-area: inspector;
+  min-width: 0;
+}
+body.ridgeline-home .home-drive-links {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+body.ridgeline-home .home-drive-links a {
+  display: flex;
+  min-height: 58px;
+  gap: 9px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--home-line);
+  border-radius: 12px;
+  text-decoration: none;
+  background: var(--home-card);
+  color: var(--home-ink);
+}
+body.ridgeline-home .home-drive-links a:is(:hover, :focus-visible) {
+  background: var(--home-card-hover);
+  border-color: var(--home-accent);
+}
+body.ridgeline-home .home-drive-links a:focus-visible,
+body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary:focus-visible {
+  outline: 2px solid var(--home-accent);
+  outline-offset: 2px;
+}
+body.ridgeline-home .home-drive-links svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  stroke: var(--home-accent);
+  stroke-width: 1.7px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+body.ridgeline-home .home-drive-links strong { display: block; font-size: .94rem; line-height: 1.2; }
+body.ridgeline-home .home-drive-links small { display: block; margin-top: 2px; font-size: .81rem; color: var(--home-muted); }
+body.ridgeline-home .viewer-console { flex-wrap: wrap; overflow: visible; }
+body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 12px;
+  color: var(--home-ink);
+  font-size: .94rem;
+  border: 1px solid var(--home-line);
+  border-radius: 10px;
+  background: var(--home-card);
+  cursor: pointer;
+  list-style: none;
+}
+body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary::-webkit-details-marker { display: none; }
+body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary::after {
+  content: "+";
+  color: var(--home-accent);
+  font-size: 1.25rem;
+}
+body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer)[open] > summary::after { content: "−"; }
+body.ridgeline-home .home-extra-tools-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+body.ridgeline-home .home-reference-drawer { margin-top: 12px; }
+body.ridgeline-home .home-reference-content { padding-top: 10px; }
+body.ridgeline-home .home-reference-content .home-quick-strip { margin: 8px 0; }
+body.ridgeline-home .viewer-stage .hud-topbar { opacity: .86; }
+@media (max-width: 979px) {
+  body.ridgeline-home main > #viewer:first-child .viewer-layout {
+    grid-template-areas: "stage" "actions" "inspector";
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body.ridgeline-home .viewer-layout > .inspector-panel {
+    position: static;
+    max-height: none;
+  }
+}
+@media (max-width: 600px) {
+  body.ridgeline-home main > #viewer:first-child .viewer-stage { min-height: clamp(330px, 49svh, 500px); }
+  body.ridgeline-home .home-drive-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.ridgeline-home .home-drive-header > p { font-size: .78rem; }
+  body.ridgeline-home .viewer-stage .hud-topbar { justify-content: center; }
+}
+
+/* Override older responsive rules for the home header only. */
+body.ridgeline-home .topbar .brand {
+  display: inline-flex;
+  flex: 0 1 auto;
+  max-width: 100%;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+body.ridgeline-home .topbar :is(.header-current-page, .header-current-page.is-current-link),
+body.ridgeline-home :is(.current-page-wrapper, .ask-anton-fab) { display: none; }
+body.ridgeline-home .topbar .topbar-actions {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+}
+body.ridgeline-home .topbar .topbar-actions > :is([data-open-search], [data-open-site-menu]) {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 44px;
+  padding: 0 10px;
+  gap: 6px;
+  font-size: .85rem;
+}
+body.ridgeline-home #viewer > .home-drive-header { order: 0; }
+body.ridgeline-home #viewer > .viewer-layout { order: 1; }
+body.ridgeline-home #viewer > .home-reference-drawer { order: 8; }
+@media (max-width: 600px) {
+  body.ridgeline-home .quick-capture-fab { bottom: max(12px, env(safe-area-inset-bottom, 0px)); }
+}
+/* Ask Anton remains in More and the reference drawer; don't float it over a primary action. */
+body.ridgeline-home .ask-anton-fab { display: none !important; }
+@media (max-width: 600px) {
+  body.ridgeline-home #viewer .map-mini-legend { display: none; }
+}
+body.ridgeline-home .home-extra-tools-grid { align-items: start; }
+body.ridgeline-home .home-extra-tools-grid .viewer-quick-menu-panel:not([hidden]) {
+  position: static;
+  inset: auto;
+  min-width: 0;
+  margin-top: 6px;
+}

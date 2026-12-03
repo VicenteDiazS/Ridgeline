@@ -24,10 +24,10 @@
       }
     </script>
   </head>
-  <body>
+  <body class="ridgeline-home">
     <div class="app-shell">
       <header class="topbar">
-        <a class="brand" href="index.html" aria-label="Return to the Ridgeline Service Console home page" title="Return to home">Ridgeline Service Console</a>
+        <a class="brand" href="index.html" aria-label="Return to the Ridgeline Service Console home page" title="Return to home">Ridgeline</a>
         <nav class="topnav" aria-label="Primary">
           <a href="#viewer">Vehicle Map</a>
           <a href="#systems">Zones</a>
@@ -55,22 +55,24 @@
       </header>
 
       <main id="top">
-        <a class="trunk-launch" href="trunk.html?reveal=1" aria-label="Open 3D Trunk">
-          <svg class="trunk-launch-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M8 29 19 13h32l5 16H8Z" fill="currentColor" fill-opacity=".15" stroke="currentColor" stroke-width="2"/><path d="M8 34h48v18H8z" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width="2"/><path d="M26 41h12M18 20h27" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-          <span class="trunk-launch-copy"><strong>Open 3D Trunk</strong><small>Lift the lid. Explore your setup.</small></span>
-          <span class="trunk-launch-arrow" aria-hidden="true">↗</span>
-        </a>
         <section class="viewer-section" id="viewer">
           <div class="viewer-ambient viewer-ambient-a" aria-hidden="true"></div>
           <div class="viewer-ambient viewer-ambient-b" aria-hidden="true"></div>
           <div class="viewer-ambient viewer-ambient-c" aria-hidden="true"></div>
+          <div class="home-drive-header">
+            <div>
+              <p class="eyebrow">2019 Honda · RTL-T</p>
+              <h1>Your Ridgeline</h1>
+            </div>
+            <p>Drag to turn. Tap a label for details.</p>
+          </div>
           <div class="viewer-layout">
             <div class="viewer-stage">
               <div class="viewer-stage-frame" aria-hidden="true"></div>
               <div class="viewer-grid" aria-hidden="true"></div>
               <div class="viewer-backdrop"></div>
-              <div class="viewer-hud" aria-hidden="true">
-                <div class="hud-corners">
+              <div class="viewer-hud">
+                <div class="hud-corners" aria-hidden="true">
                   <span></span>
                   <span></span>
                   <span></span>
@@ -78,13 +80,13 @@
                 </div>
                 <div class="hud-topbar">
                   <button class="hud-chip hud-chip-button" type="button" data-hud-action="vehicle-link">
-                    Vehicle Link
+                    Reset View
                   </button>
                   <button class="hud-chip hud-chip-button" type="button" data-hud-action="live-diagnostics">
-                    Live Diagnostics
+                    Diagnostics
                   </button>
                   <button class="hud-chip hud-chip-button" type="button" data-hud-action="zone-tracking">
-                    Zone Tracking
+                    Truck Areas
                   </button>
                 </div>
                 <div class="hud-side hud-side-left">
@@ -117,6 +119,25 @@
               <div id="viewer-status" class="viewer-status" hidden></div>
             </div>
 
+            <nav class="home-drive-links" aria-label="Start here">
+              <a href="garage.html">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 20V8l9-5 9 5v12M6 20v-8h12v8M6 16h12" /></svg>
+                <span><strong>Garage</strong><small>Saved records</small></span>
+              </a>
+              <a href="maintenance.html">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m14 7 3-3a5 5 0 0 0-6 6l-7 7a2.1 2.1 0 1 0 3 3l7-7a5 5 0 0 0 6-6l-3 3-3-3Z" /></svg>
+                <span><strong>Service</strong><small>Tasks and intervals</small></span>
+              </a>
+              <a href="trunk.html?reveal=1">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 11 7 5h12l2 6M3 12h18v7H3zM9 15h6" /></svg>
+                <span><strong>3D Trunk</strong><small>Dimensions and gear</small></span>
+              </a>
+              <a href="quick-sheet.html#roadside-action-stack">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4 3 20h18L12 4Zm0 6v4m0 3h.01" /></svg>
+                <span><strong>Roadside</strong><small>Help on the go</small></span>
+              </a>
+            </nav>
+
             <aside class="inspector-panel">
               <p class="eyebrow">Current Selection</p>
               <h3 id="inspector-title">Under-Hood Fuse Box A</h3>
@@ -142,7 +163,7 @@
 
               <div class="inspector-actions">
                 <button class="ghost-button" id="open-area-window" type="button">
-                  Open Area Window
+                  Explore This Area
                 </button>
                 <button class="ghost-button" id="reset-camera" type="button">
                   Reset Camera
@@ -150,31 +171,6 @@
               </div>
             </aside>
           </div>
-
-          <div class="home-quick-strip" aria-label="High priority shortcuts">
-            <a href="ask-anton.html#ask-anton-chat">
-              <span>Ask Anton</span>
-              <strong>AI Assistant</strong>
-            </a>
-            <a href="quick-sheet.html?roadside=flat#roadside-action-stack">
-              <span>Roadside Now</span>
-              <strong>Action Stack</strong>
-            </a>
-            <a href="diagnostics.html#diagnostic-decision-guide">
-              <span>Diagnose</span>
-              <strong>Decision Guide</strong>
-            </a>
-            <a href="maintenance.html?action=closeout#service-closeout">
-              <span>Log Service</span>
-              <strong>Closeout Form</strong>
-            </a>
-          </div>
-
-          <a class="home-agent-card" href="anton.html#anton-progress" data-agent-home-card aria-label="Anton status: Checking status.">
-            <span data-agent-home-kicker>Anton latest</span>
-            <strong data-agent-home-title>Checking status...</strong>
-            <small data-agent-home-detail>Loop status loading</small>
-          </a>
 
           <div class="viewer-console" aria-label="Viewer tools">
             <button
@@ -184,7 +180,7 @@
               aria-expanded="false"
               aria-controls="viewer-tools-menu"
             >
-              Tools
+              3D Controls
             </button>
             <div class="viewer-tools-menu" id="viewer-tools-menu" hidden>
               <button class="viewer-toggle" id="exploded-toggle" type="button" aria-pressed="false">
@@ -196,57 +192,91 @@
               <a class="viewer-link" href="ar-lab.html">AR Lab</a>
               <a class="viewer-link" href="photo-atlas.html">Photo Atlas</a>
             </div>
-            <div class="viewer-quick-menu">
-              <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-service-menu">Service</button>
-              <div class="viewer-quick-menu-panel" id="viewer-service-menu" hidden>
-                <a href="maintenance.html">Quick Update</a>
-                <a href="maintenance.html">Oil Service</a>
-                <a href="maintenance.html">Drain Hardware</a>
-                <a href="tires.html">Tire Lab</a>
+            <details class="home-extra-tools">
+              <summary>More shortcuts</summary>
+              <div class="home-extra-tools-grid">
+                <div class="viewer-quick-menu">
+                  <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-service-menu">Service</button>
+                  <div class="viewer-quick-menu-panel" id="viewer-service-menu" hidden>
+                    <a href="maintenance.html">Quick Update</a>
+                    <a href="maintenance.html">Oil Service</a>
+                    <a href="maintenance.html">Drain Hardware</a>
+                    <a href="tires.html">Tire Lab</a>
+                  </div>
+                </div>
+                <div class="viewer-quick-menu">
+                  <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-diagnostics-menu">Diagnose</button>
+                  <div class="viewer-quick-menu-panel" id="viewer-diagnostics-menu" hidden>
+                    <a href="hood.html">Engine Fuses</a>
+                    <a href="cabin.html">Cabin Fuses</a>
+                    <a href="diagnostics.html">Diagnostics</a>
+                    <a href="nfc.html">NFC Tags</a>
+                  </div>
+                </div>
+                <div class="viewer-quick-menu">
+                  <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-garage-menu">Garage</button>
+                  <div class="viewer-quick-menu-panel" id="viewer-garage-menu" hidden>
+                    <a href="garage.html">Dashboard</a>
+                    <a href="garage.html">Notes</a>
+                    <a href="photo-atlas.html">Photo Atlas</a>
+                    <a href="quick-sheet.html">Quick Sheet</a>
+                  </div>
+                </div>
               </div>
-            </div>
-            <div class="viewer-quick-menu">
-              <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-diagnostics-menu">Diagnose</button>
-              <div class="viewer-quick-menu-panel" id="viewer-diagnostics-menu" hidden>
-                <a href="hood.html">Engine Fuses</a>
-                <a href="cabin.html">Cabin Fuses</a>
-                <a href="diagnostics.html">Diagnostics</a>
-                <a href="nfc.html">NFC Tags</a>
-              </div>
-            </div>
-            <div class="viewer-quick-menu">
-              <button class="viewer-tools-button viewer-quick-menu-button" type="button" aria-expanded="false" aria-controls="viewer-garage-menu">Garage</button>
-              <div class="viewer-quick-menu-panel" id="viewer-garage-menu" hidden>
-                <a href="garage.html">Dashboard</a>
-                <a href="garage.html">Notes</a>
-                <a href="photo-atlas.html">Photo Atlas</a>
-                <a href="quick-sheet.html">Quick Sheet</a>
-              </div>
-            </div>
+            </details>
           </div>
 
-          <div id="system-chips" class="system-chips" aria-label="System shortcuts"></div>
+          <details class="home-reference-drawer">
+            <summary>Truck areas, saved work &amp; more</summary>
+            <div class="home-reference-content">
+              <div id="system-chips" class="system-chips" aria-label="System shortcuts"></div>
+              <div class="home-quick-strip" aria-label="High priority shortcuts">
+                <a href="ask-anton.html#ask-anton-chat">
+                  <span>Ask Anton</span>
+                  <strong>AI Assistant</strong>
+                </a>
+                <a href="quick-sheet.html?roadside=flat#roadside-action-stack">
+                  <span>Roadside Now</span>
+                  <strong>Action Stack</strong>
+                </a>
+                <a href="diagnostics.html#diagnostic-decision-guide">
+                  <span>Diagnose</span>
+                  <strong>Decision Guide</strong>
+                </a>
+                <a href="maintenance.html?action=closeout#service-closeout">
+                  <span>Log Service</span>
+                  <strong>Closeout Form</strong>
+                </a>
+              </div>
 
-          <section class="home-resume-panel" data-home-resume-work aria-label="Resume saved owner work">
-            <div class="home-resume-copy">
-              <span>Resume Work</span>
-              <strong data-home-resume-title>Checking saved notes...</strong>
-              <p data-home-resume-summary>Looking for recent roadside, diagnostic, fuse, tire, tow, or service notes on this iPhone.</p>
+              <a class="home-agent-card" href="anton.html#anton-progress" data-agent-home-card aria-label="Anton status: Checking status.">
+                <span data-agent-home-kicker>Anton latest</span>
+                <strong data-agent-home-title>Checking status...</strong>
+                <small data-agent-home-detail>Loop status loading</small>
+              </a>
+
+              <section class="home-resume-panel" data-home-resume-work aria-label="Resume saved owner work">
+                <div class="home-resume-copy">
+                  <span>Resume Work</span>
+                  <strong data-home-resume-title>Checking saved notes...</strong>
+                  <p data-home-resume-summary>Looking for recent roadside, diagnostic, fuse, tire, tow, or service notes on this iPhone.</p>
+                </div>
+                <div class="home-resume-active-actions" data-home-resume-active-actions aria-label="Active work shortcuts"></div>
+                <div class="home-resume-actions">
+                  <button class="utility-link utility-link-strong" type="button" data-home-resume-copy disabled>Copy Latest</button>
+                  <a class="utility-link utility-link-strong" href="garage.html#recent-handoffs" data-home-resume-open>Open Latest</a>
+                  <a class="utility-link" href="garage.html#recent-handoffs">Recent Handoffs</a>
+                  <a class="utility-link" href="quick-sheet.html#roadside-action-stack">Roadside</a>
+                </div>
+                <div class="home-resume-routes" data-home-resume-routes aria-label="Recent saved work routes"></div>
+                <p class="small-note" data-home-resume-status aria-live="polite"></p>
+                <div class="manual-copy-fallback home-resume-copy-fallback" data-home-resume-copy-fallback hidden>
+                  <span>Copy blocked. Press and hold the text below.</span>
+                  <textarea readonly rows="5" data-home-resume-manual-copy aria-label="Latest home resume text"></textarea>
+                </div>
+              </section>
             </div>
-            <div class="home-resume-active-actions" data-home-resume-active-actions aria-label="Active work shortcuts"></div>
-            <div class="home-resume-actions">
-              <button class="utility-link utility-link-strong" type="button" data-home-resume-copy disabled>Copy Latest</button>
-              <a class="utility-link utility-link-strong" href="garage.html#recent-handoffs" data-home-resume-open>Open Latest</a>
-              <a class="utility-link" href="garage.html#recent-handoffs">Recent Handoffs</a>
-              <a class="utility-link" href="quick-sheet.html#roadside-action-stack">Roadside</a>
-            </div>
-            <div class="home-resume-routes" data-home-resume-routes aria-label="Recent saved work routes"></div>
-            <p class="small-note" data-home-resume-status aria-live="polite"></p>
-            <div class="manual-copy-fallback home-resume-copy-fallback" data-home-resume-copy-fallback hidden>
-              <span>Copy blocked. Press and hold the text below.</span>
-              <textarea readonly rows="5" data-home-resume-manual-copy aria-label="Latest home resume text"></textarea>
-            </div>
-          </section>
+          </details>
         </section>
 
         <nav class="route-strip" aria-label="Fast sections">
@@ -319,10 +349,9 @@
         <section class="model-launchpad" id="model-launchpad">
           <div class="section-head">
             <p class="eyebrow">3D Models</p>
-            <h2>Open A Model Fast</h2>
+            <h2>3D model library</h2>
             <p class="section-copy">
-              Tap any live preview to jump straight into that model page. The truck preview also opens
-              the jack-point map directly on the Ridgeline model.
+              Open the trunk, engine, wheel, or jack-point model.
             </p>
           </div>
           <div class="model-launchpad-grid" aria-label="3D model quick launch">
@@ -368,10 +397,10 @@
         <section class="hero-panel">
           <div class="hero-copy">
             <p class="eyebrow">Owner Reference</p>
-            <h1>Truck info that stays calm under pressure.</h1>
+            <h2>Truck reference</h2>
             <p class="hero-subtitle">2019 Honda Ridgeline</p>
             <p class="hero-text">
-              The homepage should help you decide what to do next, not bury you in options. Start with the map, then open the exact workflow you need.
+              Find factory specifications, truck areas, and reference links below.
             </p>
             <div class="hero-actions" aria-label="Common actions">
               <a class="utility-link utility-link-strong" href="diagnostics.html#workflow-index">Open Diagnostics</a>

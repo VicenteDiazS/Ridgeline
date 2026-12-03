@@ -1,4 +1,4 @@
-const CACHE_NAME = "ridgeline-console-v462";
+const CACHE_NAME = "ridgeline-console-v463";
 // Bump this version when model or texture assets change.
 const MODEL_CACHE_NAME = "ridgeline-models-v1";
 const CACHE_PREFIX = "ridgeline-console-";

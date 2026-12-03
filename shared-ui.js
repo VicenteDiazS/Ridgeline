@@ -4029,6 +4029,12 @@ function buildSiteMenu() {
           <strong>Expand</strong>
         </button>
         <div class="site-menu-tools-panel" data-tools-panel hidden>
+          <button class="site-menu-tool-button" type="button" data-tool-action="toggle-theme">
+            Switch Light / Dark
+          </button>
+          <button class="site-menu-tool-button" type="button" data-tool-action="toggle-background">
+            Change Background Style
+          </button>
           <button class="site-menu-tool-button" type="button" data-tool-action="toggle-view">
             Cycle View Mode
           </button>
@@ -4142,6 +4148,9 @@ function buildSiteMenu() {
       setPanelVisibility(recentPanel, !expanded, "grid");
     });
   }
+
+  bindPress(menu.querySelector("[data-tool-action='toggle-theme']"), toggleSiteTheme);
+  bindPress(menu.querySelector("[data-tool-action='toggle-background']"), cycleBackgroundIntensity);
 
   menu.querySelector("[data-tool-action='toggle-view']") && bindPress(
     menu.querySelector("[data-tool-action='toggle-view']"),
