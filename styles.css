@@ -471,6 +471,16 @@ body[data-site-theme="light"] .owner-auth-copy h2 {
   display: none;
 }
 
+html.low-memory-viewer *,
+html.low-memory-viewer *::before,
+html.low-memory-viewer *::after {
+  animation: none !important;
+  backdrop-filter: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transition: none !important;
+}
+
 .viewer-section#viewer .viewer-ambient {
   display: block;
 }
@@ -24569,4 +24579,42 @@ body.ridgeline-home .home-extra-tools-grid .viewer-quick-menu-panel:not([hidden]
   inset: auto;
   min-width: 0;
   margin-top: 6px;
+}
+
+@media (max-height: 540px) and (min-width: 600px) and (orientation: landscape) {
+  body.ridgeline-home .app-shell {
+    width: calc(100% - 12px);
+    padding-top: 4px;
+  }
+
+  body.ridgeline-home .topbar {
+    min-height: 52px;
+    padding: 3px 10px;
+  }
+
+  body.ridgeline-home main {
+    margin-top: 4px;
+  }
+
+  body.ridgeline-home main > #viewer:first-child {
+    padding: 5px;
+  }
+
+  body.ridgeline-home .home-drive-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.ridgeline-home main > #viewer:first-child .viewer-stage {
+    height: calc(100svh - 90px);
+    min-height: 0;
+  }
+
+  body.ridgeline-home #viewer .map-mini-legend {
+    display: none;
+  }
 }

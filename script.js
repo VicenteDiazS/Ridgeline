@@ -1184,10 +1184,15 @@ let renderer;
 const isPhoneViewer =
   window.matchMedia("(max-width: 900px)").matches ||
   window.matchMedia("(pointer: coarse)").matches;
+const isCompactLandscapeViewer =
+  window.matchMedia("(max-height: 540px) and (min-width: 600px) and (orientation: landscape)").matches;
+const isLowMemoryViewer = navigator.deviceMemory > 0 && navigator.deviceMemory <= 2;
+const useLightweightRendering = isPhoneViewer || isLowMemoryViewer;
+document.documentElement.classList.toggle("low-memory-viewer", isLowMemoryViewer);
 
 try {
   renderer = new THREE.WebGLRenderer({
-    antialias: !isPhoneViewer,
+    antialias: !useLightweightRendering,
     alpha: true,
     powerPreference: "high-performance"
   });
@@ -1202,14 +1207,17 @@ if (!renderer) {
   viewerStatus.hidden = false;
 } else {
   const sceneFrameOffset = new THREE.Vector3(0, 0, 0);
-  const defaultCameraPosition = isPhoneViewer
+  const defaultCameraPosition = isPhoneViewer && !isCompactLandscapeViewer
     ? new THREE.Vector3(-9.35, 3.58, 8.6)
     : new THREE.Vector3(-5.85, 2.82, 3.46);
   const defaultCameraTarget = new THREE.Vector3(0, isPhoneViewer ? 0.9 : 1, 0);
+  if (isCompactLandscapeViewer && window.matchMedia("(min-aspect-ratio: 3/2)").matches) {
+    defaultCameraPosition.sub(defaultCameraTarget).multiplyScalar(0.8).add(defaultCameraTarget);
+  }
   const autoRotateResumeDelay = 3200;
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-  renderer.shadowMap.enabled = !isPhoneViewer;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isLowMemoryViewer ? 0.75 : 1.5));
+  renderer.shadowMap.enabled = !useLightweightRendering;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   viewerElement.appendChild(renderer.domElement);
 
@@ -1220,7 +1228,7 @@ if (!renderer) {
   camera.position.copy(defaultCameraPosition);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = !isPhoneViewer;
+  controls.enableDamping = !useLightweightRendering;
   controls.enablePan = true;
   controls.minDistance = isPhoneViewer ? 5.1 : 3.55;
   controls.maxDistance = isPhoneViewer ? 26 : 16;
@@ -1240,7 +1248,7 @@ if (!renderer) {
 
   const keyLight = new THREE.DirectionalLight(0xe3f5ff, 2.45);
   keyLight.position.set(6.5, 8.5, 4.2);
-  keyLight.castShadow = !isPhoneViewer;
+  keyLight.castShadow = !useLightweightRendering;
   keyLight.shadow.mapSize.set(isPhoneViewer ? 512 : 1024, isPhoneViewer ? 512 : 1024);
   keyLight.shadow.camera.near = 1;
   keyLight.shadow.camera.far = 24;
@@ -1255,7 +1263,7 @@ if (!renderer) {
   rimLight.position.set(-8, 4.8, -3.8);
   scene.add(rimLight);
 
-  if (!isPhoneViewer) {
+  if (!useLightweightRendering) {
     const fillLight = new THREE.PointLight(0x8fdcff, 8, 18, 2);
     fillLight.position.set(-0.4, 3.1, 1.2);
     scene.add(fillLight);
@@ -1265,7 +1273,7 @@ if (!renderer) {
   warmLight.position.set(1.8, 3.8, -6.5);
   scene.add(warmLight);
 
-  if (!isPhoneViewer) {
+  if (!useLightweightRendering) {
     const sideRevealLight = new THREE.DirectionalLight(0xb8f1ff, 0.92);
     sideRevealLight.position.set(-2.8, 2.1, 7);
     scene.add(sideRevealLight);
@@ -1334,7 +1342,7 @@ if (!renderer) {
   );
   shadowCatcher.rotation.x = -Math.PI / 2;
   shadowCatcher.position.y = 0.031;
-  shadowCatcher.receiveShadow = !isPhoneViewer;
+  shadowCatcher.receiveShadow = !useLightweightRendering;
   scene.add(shadowCatcher);
 
   const truck = new THREE.Group();
@@ -2024,7 +2032,7 @@ if (!renderer) {
       <div class="truck-load-top"><span class="truck-load-eyebrow">RIDGELINE · 3D</span><span class="truck-load-value">—</span></div>
       <div class="truck-load-heading" role="status" aria-live="polite">Loading your truck</div>
       <div class="truck-load-track" role="progressbar" aria-label="Truck model download" aria-valuemin="0" aria-valuemax="100"><span></span></div>
-      <div class="truck-load-bottom"><span class="truck-load-detail">Connecting…</span><span>Full quality</span></div>`;
+      <div class="truck-load-bottom"><span class="truck-load-detail">Connecting…</span><span>${isLowMemoryViewer ? "Optimized" : "Full quality"}</span></div>`;
     modelProgress = {
       value: viewerStatus.querySelector(".truck-load-value"),
       heading: viewerStatus.querySelector(".truck-load-heading"),
@@ -2059,7 +2067,7 @@ if (!renderer) {
 
   function prepareLoadedModel(model) {
     modelProgress.heading.textContent = "Preparing your truck";
-    modelProgress.detail.textContent = "Building the full-quality 3D view…";
+    modelProgress.detail.textContent = "Building the 3D view…";
     // Keep setup failures in the loading promise instead of losing them in a frame callback.
     return new Promise((resolve) => setTimeout(resolve, 0)).then(() => {
       applyLoadedModel(model);
@@ -2239,13 +2247,17 @@ if (!renderer) {
 
       modelRoot.traverse((child) => {
         const objectName = `${child.name || ""}`.toLowerCase();
-        if (objectName.includes("measure_arrow")) {
+        const materialNames = child.isMesh
+          ? (Array.isArray(child.material) ? child.material : [child.material])
+              .map((material) => material?.name || "").join(" ").toLowerCase()
+          : "";
+        if (objectName.includes("measure_arrow") || materialNames.includes("measure_arrow")) {
           arMeasureNodes.push(child);
         }
 
         if (child.isMesh) {
-          child.castShadow = !isPhoneViewer;
-          child.receiveShadow = !isPhoneViewer;
+          child.castShadow = !useLightweightRendering;
+          child.receiveShadow = !useLightweightRendering;
           const meshName = `${child.name || ""} ${child.parent?.name || ""}`.toLowerCase();
           if (child.material) {
             const materials = Array.isArray(child.material) ? child.material : [child.material];
@@ -2306,7 +2318,12 @@ if (!renderer) {
       viewerStatus.hidden = true;
   }
 
-  const primaryModelUrls = isPhoneViewer
+  const primaryModelUrls = isLowMemoryViewer
+    ? [
+        "./assets/ridgeline-2021/honda-ridgeline-2021-light-v2.glb",
+        "./assets/ridgeline-2021/honda-ridgeline-2021.glb"
+      ]
+    : isPhoneViewer
     ? [
         "./assets/ridgeline-2021/honda-ridgeline-2021-ar.glb",
         "./assets/ridgeline-2021/honda-ridgeline-2021.glb"
@@ -2442,7 +2459,7 @@ if (!renderer) {
       }
       if (cache && !savedToDevice) {
         modelProgress.heading.textContent = "Saving your truck";
-        modelProgress.detail.textContent = "Keeping the full-quality model on this device…";
+        modelProgress.detail.textContent = "Keeping the 3D model on this device…";
         try {
           await storageDeadline(cache.put(request, new Response(data, {
             headers: { "Content-Type": "model/gltf-binary", "Content-Length": String(data.byteLength) }
@@ -2487,9 +2504,10 @@ if (!renderer) {
     try {
       const { gltf, savedToDevice } = await loadSavedTruck(primaryModelUrls);
       await prepareLoadedModel(gltf.scene);
+      startOpeningAnimation();
       tellTruckReadiness(savedToDevice
-        ? "Full 3D truck saved for offline use on this device."
-        : "Full 3D truck loaded, but this device couldn't confirm the offline save.");
+        ? "3D truck saved for offline use on this device."
+        : "3D truck loaded, but this device couldn't confirm the offline save.");
     } catch (error) {
       setFallbackVisualsVisible(true);
       tellTruckReadiness("Full 3D truck not confirmed offline. Open this page on Wi-Fi and let it finish loading.");
@@ -2515,6 +2533,17 @@ if (!renderer) {
 
   let selectedSystem = systems.find((entry) => entry.id === requestedSystemId) || systems[0];
   let cameraTween = null;
+  let hasViewerInteraction = false;
+  const cancelOpeningAnimation = () => {
+    hasViewerInteraction = true;
+    if (cameraTween?.opening) {
+      cameraTween = null;
+      scheduleShowcaseRotationResume();
+    }
+  };
+  document.addEventListener("pointerdown", cancelOpeningAnimation, { capture: true, once: true });
+  document.addEventListener("keydown", cancelOpeningAnimation, { capture: true, once: true });
+  document.addEventListener("wheel", cancelOpeningAnimation, { capture: true, once: true, passive: true });
   const defaultInspectorState = {
     title: titleEl.textContent,
     description: descriptionEl.textContent,
@@ -2714,6 +2743,19 @@ if (!renderer) {
     return { ...guide, element: label };
   });
 
+  const calloutResizeObserver = new ResizeObserver((entries) => {
+    entries.forEach((entry) => {
+      const callout = calloutElements.get(entry.target.dataset.systemId);
+      if (!callout) return;
+      const width = entry.target.offsetWidth;
+      const height = entry.target.offsetHeight;
+      if (width && height) {
+        callout.width = width;
+        callout.height = height;
+      }
+    });
+  });
+
   systems.forEach((system) => {
     const button = document.createElement("button");
     button.className = "hotspot-button";
@@ -2737,6 +2779,7 @@ if (!renderer) {
     pill.className = "callout-pill callout-pill-button";
     pill.type = "button";
     pill.textContent = system.label;
+    pill.dataset.systemId = system.id;
     pill.dataset.shortLabel = compactHotspotLabel(system.label);
     pill.setAttribute("aria-label", `Show ${system.label} details`);
     pill.addEventListener("click", () => {
@@ -2747,6 +2790,7 @@ if (!renderer) {
 
     hotspotLayer.appendChild(callout);
     calloutElements.set(system.id, { root: callout, line, pill });
+    calloutResizeObserver.observe(pill);
 
     const card = document.createElement("button");
     card.className = "system-card";
@@ -3006,6 +3050,29 @@ if (!renderer) {
     };
   }
 
+  function startOpeningAnimation() {
+    if (hasViewerInteraction || requestedSystemId ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+
+    stopShowcaseRotation();
+    camera.position.copy(defaultCameraPosition).sub(defaultCameraTarget)
+      .multiplyScalar(1.16).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.18)
+      .add(defaultCameraTarget);
+    controls.target.copy(defaultCameraTarget);
+    cameraTween = {
+      from: camera.position.clone(),
+      to: defaultCameraPosition.clone(),
+      fromTarget: defaultCameraTarget.clone(),
+      toTarget: defaultCameraTarget.clone(),
+      start: performance.now(),
+      duration: 1500,
+      opening: true
+    };
+    scheduleShowcaseRotationResume();
+  }
+
   function stopShowcaseRotation() {
     if (autoRotateResumeTimer) {
       clearTimeout(autoRotateResumeTimer);
@@ -3102,9 +3169,8 @@ if (!renderer) {
   let lastRendererHeight = 0;
 
   function getViewerSize() {
-    const rect = viewerElement.getBoundingClientRect();
-    const width = Math.round(viewerElement.clientWidth || rect.width);
-    const height = Math.round(viewerElement.clientHeight || rect.height);
+    const width = viewerElement.clientWidth;
+    const height = viewerElement.clientHeight;
     return { width, height };
   }
 
@@ -3127,7 +3193,8 @@ if (!renderer) {
   }
 
   function projectHotspots(now) {
-    const { width, height } = getViewerSize();
+    const width = lastRendererWidth;
+    const height = lastRendererHeight;
     if (width < 2 || height < 2) {
       return;
     }
@@ -3249,7 +3316,8 @@ if (!renderer) {
     hotspotCandidates.forEach((entry) => {
       const { system, mesh, button, callout, isActive, x, y, anchorX, anchorY } = entry;
       const shouldShow =
-        !visibleHotspotIds || visibleHotspotIds.has(system.id) || isActive;
+        (!isLowMemoryViewer || !isViewerInteracting || isActive) &&
+        (!visibleHotspotIds || visibleHotspotIds.has(system.id) || isActive);
 
       if (!shouldShow) {
         button.style.display = "none";
@@ -3269,8 +3337,8 @@ if (!renderer) {
 
       const rawLabelX = anchorX + system.labelOffset.x;
       const rawLabelY = anchorY + system.labelOffset.y;
-      const pillWidth = Math.min(width - 16, Math.max(72, callout.pill.offsetWidth || 144));
-      const pillHeight = Math.max(28, callout.pill.offsetHeight || 28);
+      const pillWidth = Math.min(width - 16, Math.max(72, callout.width || 144));
+      const pillHeight = Math.max(28, callout.height || 28);
       const labelX = clampLabelLeft(rawLabelX, pillWidth, 8);
       const labelY = clampY(rawLabelY, Math.ceil(pillHeight / 2) + 8);
       const dx = labelX - anchorX;
@@ -3349,7 +3417,7 @@ if (!renderer) {
     floorInnerHalo.material.opacity = 0.115 + Math.cos(now * 0.0026) * 0.008;
 
     if (cameraTween) {
-      const t = Math.min((now - cameraTween.start) / cameraTween.duration, 1);
+      const t = THREE.MathUtils.clamp((now - cameraTween.start) / cameraTween.duration, 0, 1);
       const eased = 1 - Math.pow(1 - t, 3);
       camera.position.lerpVectors(cameraTween.from, cameraTween.to, eased);
       controls.target.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, eased);
@@ -3516,14 +3584,14 @@ if (!renderer) {
 
   controls.addEventListener("start", () => {
     stopShowcaseRotation();
-    if (!isPhoneViewer) {
+    if (!useLightweightRendering) {
       return;
     }
     isViewerInteracting = true;
   });
 
   controls.addEventListener("end", () => {
-    if (!isPhoneViewer) {
+    if (!useLightweightRendering) {
       return;
     }
     isViewerInteracting = false;
@@ -3558,6 +3626,7 @@ if (!renderer) {
   });
 
   window.addEventListener("resize", resizeRenderer);
+  new ResizeObserver(resizeRenderer).observe(viewerElement);
 
   resizeRenderer();
   lastCameraPosition.copy(camera.position);

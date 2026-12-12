@@ -40,6 +40,9 @@ If you want, different tags can later point to section anchors like:
 
 - The site currently links to owner-manual resources and keeps fuse guidance conservative.
 - Exact fuse assignments should always be cross-checked against the fuse box cover and the 2019 owner's manual before replacing a fuse.
+- Devices reporting 2 GB of memory or less use a simplified truck model and lighter rendering for smoother interaction; the full model remains available on other devices.
+- On short landscape displays, the home viewer fits the first screen; the remaining tools are available by scrolling.
+- The truck makes a brief opening camera move after loading; reduced-motion settings skip it.
 
 ## Ask Anton Secure Model Setup
 
