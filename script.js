@@ -1239,15 +1239,19 @@ if (!renderer) {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.96;
+  renderer.toneMappingExposure = isLowMemoryViewer ? 1.05 : 0.96;
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.03).texture;
 
-  scene.add(new THREE.HemisphereLight(0xdff4ff, 0x122030, 1.34));
+  scene.add(new THREE.HemisphereLight(isLowMemoryViewer ? 0xf2f6ff : 0xdff4ff, 0x122030, isLowMemoryViewer ? 1.05 : 1.34));
 
-  const keyLight = new THREE.DirectionalLight(0xe3f5ff, 2.45);
-  keyLight.position.set(6.5, 8.5, 4.2);
+  const keyLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xfff8ef : 0xe3f5ff, isLowMemoryViewer ? 2.75 : 2.45);
+  if (isLowMemoryViewer) {
+    keyLight.position.set(-5.5, 7.5, 5);
+  } else {
+    keyLight.position.set(6.5, 8.5, 4.2);
+  }
   keyLight.castShadow = !useLightweightRendering;
   keyLight.shadow.mapSize.set(isPhoneViewer ? 512 : 1024, isPhoneViewer ? 512 : 1024);
   keyLight.shadow.camera.near = 1;
@@ -1259,7 +1263,7 @@ if (!renderer) {
   keyLight.shadow.bias = -0.0002;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7ecfff, 1.4);
+  const rimLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xc3e6ff : 0x7ecfff, isLowMemoryViewer ? 1.1 : 1.4);
   rimLight.position.set(-8, 4.8, -3.8);
   scene.add(rimLight);
 
@@ -2083,7 +2087,12 @@ if (!renderer) {
 
   const WINDOW_GLASS_KEY = "ridgeline-window-glass-hidden";
   const windowGlassMeshes = [];
+  const windowGlassMaterials = [];
   let windowGlassHidden = localStorage.getItem(WINDOW_GLASS_KEY) === "1";
+
+  function isWindowGlass(tokenText) {
+    return nameIncludes(tokenText, ["glass", "window", "windshield"]) && !nameIncludes(tokenText, ["mirror"]);
+  }
 
   function stylizeLoadedMaterial(material, tokenText) {
     const nextMaterial = material.clone();
@@ -2107,7 +2116,7 @@ if (!renderer) {
       nextMaterial.roughness = 0.42;
       nextMaterial.transparent = true;
       const isMirror = nameIncludes(tokenText, ["mirror"]);
-      nextMaterial.opacity = isMirror ? 0.96 : 0.03;
+      nextMaterial.opacity = isMirror ? 0.96 : 0.18;
       nextMaterial.depthWrite = isMirror;
       return nextMaterial;
     }
@@ -2281,12 +2290,17 @@ if (!renderer) {
               return tuned;
             });
             child.material = Array.isArray(child.material) ? tunedMaterials : tunedMaterials[0];
-            if (materials.every((material) => {
-              const token = `${material.name || ""} ${meshName}`.toLowerCase();
-              return nameIncludes(token, ["glass", "window", "windshield"]) && !nameIncludes(token, ["mirror"]);
-            })) {
+            const glassMaterials = tunedMaterials.filter((material) =>
+              isWindowGlass(`${material.name || ""} ${meshName}`.toLowerCase())
+            );
+            if (glassMaterials.length === tunedMaterials.length) {
               windowGlassMeshes.push(child);
               child.visible = !windowGlassHidden;
+            } else {
+              glassMaterials.forEach((material) => {
+                windowGlassMaterials.push(material);
+                material.visible = !windowGlassHidden;
+              });
             }
           }
 
@@ -2727,6 +2741,7 @@ if (!renderer) {
   const windowGlassButton = mapModeBar.querySelector("[data-window-glass-toggle]");
   function applyWindowGlass() {
     windowGlassMeshes.forEach((mesh) => { mesh.visible = !windowGlassHidden; });
+    windowGlassMaterials.forEach((material) => { material.visible = !windowGlassHidden; });
     windowGlassButton.classList.toggle("is-active", !windowGlassHidden);
     windowGlassButton.setAttribute("aria-pressed", windowGlassHidden ? "false" : "true");
     windowGlassButton.textContent = windowGlassHidden ? "Windows: Off" : "Windows: On";
