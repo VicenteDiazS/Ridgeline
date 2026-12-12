@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#071019" />
+    <title>Ridgeline Start</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: #071019; color: #f2f7fa; font: 16px system-ui, sans-serif; }
+      body { padding: 14px; background: radial-gradient(circle at 50% 0, #123245, #071019 70%) fixed; }
+      h1 { margin: 0 0 12px; font-size: 22px; letter-spacing: .12em; text-transform: uppercase; }
+      .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+      a.tile { display: flex; flex-direction: column; justify-content: center; min-height: 92px; padding: 14px 18px; border: 1px solid #3f7f90; border-radius: 16px; background: #0d2a37; color: inherit; text-decoration: none; }
+      a.tile strong { font-size: 22px; }
+      a.tile small { margin-top: 4px; color: #a9c4ce; font-size: 14px; }
+      a.main { min-height: 120px; background: #11394a; }
+      a.back { background: #1b222a; border-color: #566; min-height: 64px; }
+      .panel { display: none; }
+      .panel:target { display: block; }
+      #home { display: block; }
+      body:has(.panel:target) #home { display: none; }
+    </style>
+  </head>
+  <body>
+    <section id="home">
+      <h1>Ridgeline</h1>
+      <div class="grid">
+        <a class="tile main" href="#models"><strong>3D Models</strong><small>Truck, engine, wheels, trunk</small></a>
+        <a class="tile main" href="#oil"><strong>Oil Change</strong><small>Specs, prep, log</small></a>
+        <a class="tile main" href="#fuses"><strong>Fuses</strong><small>Diagrams and finders</small></a>
+        <a class="tile" href="index.html#viewer"><strong>Full Site</strong><small>3D truck and everything else</small></a>
+      </div>
+    </section>
+
+    <section class="panel" id="models">
+      <h1>3D Models</h1>
+      <div class="grid">
+        <a class="tile main" href="index.html#viewer"><strong>Truck</strong><small>Vehicle map</small></a>
+        <a class="tile main" href="engine.html#engine-model"><strong>Engine</strong><small>J35Y6 parts</small></a>
+        <a class="tile main" href="tires.html"><strong>Tire &amp; Wheel</strong><small>Fitment lab</small></a>
+        <a class="tile main" href="trunk.html?reveal=1"><strong>Trunk</strong><small>Dimensions and gear</small></a>
+        <a class="tile main" href="index.html?system=jack-points#viewer"><strong>Jack Points</strong><small>On the truck model</small></a>
+        <a class="tile back" href="#home"><strong>Back</strong></a>
+      </div>
+    </section>
+
+    <section class="panel" id="oil">
+      <h1>Oil Change</h1>
+      <div class="grid">
+        <a class="tile main" href="maintenance.html#oil-service"><strong>Oil Specs</strong><small>Oil, filter, capacity</small></a>
+        <a class="tile main" href="maintenance.html#service-prep"><strong>Prep List</strong><small>What to stage first</small></a>
+        <a class="tile main" href="maintenance.html#maintenance-updater"><strong>Log It</strong><small>Record the service</small></a>
+        <a class="tile main" href="engine.html#engine-part-reference"><strong>Engine Parts</strong><small>Drain plug, filter, dipstick</small></a>
+        <a class="tile back" href="#home"><strong>Back</strong></a>
+      </div>
+    </section>
+
+    <section class="panel" id="fuses">
+      <h1>Fuses</h1>
+      <div class="grid">
+        <a class="tile main" href="hood.html#hood-fuse-box-a"><strong>Under-Hood Box A</strong><small>Diagram</small></a>
+        <a class="tile main" href="hood.html#hood-fuse-box-b"><strong>Under-Hood Box B</strong><small>Diagram</small></a>
+        <a class="tile main" href="cabin.html#cabin-fuse-box-b"><strong>Cabin Box</strong><small>Diagram</small></a>
+        <a class="tile main" href="diagnostics.html#fuse-symptom-finder"><strong>Symptom Finder</strong><small>What blew?</small></a>
+        <a class="tile main" href="hood.html#hood-fuse-quick-finder"><strong>Fuse Lookup</strong><small>Search by circuit</small></a>
+        <a class="tile back" href="#home"><strong>Back</strong></a>
+      </div>
+    </section>
+  </body>
+</html>

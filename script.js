@@ -2081,6 +2081,10 @@ if (!renderer) {
     return keywords.some((keyword) => text.includes(keyword));
   }
 
+  const WINDOW_GLASS_KEY = "ridgeline-window-glass-hidden";
+  const windowGlassMeshes = [];
+  let windowGlassHidden = localStorage.getItem(WINDOW_GLASS_KEY) === "1";
+
   function stylizeLoadedMaterial(material, tokenText) {
     const nextMaterial = material.clone();
     const hasMap = Boolean(nextMaterial.map);
@@ -2102,8 +2106,9 @@ if (!renderer) {
       nextMaterial.metalness = 0;
       nextMaterial.roughness = 0.42;
       nextMaterial.transparent = true;
-      nextMaterial.opacity = 0.96;
-      nextMaterial.depthWrite = true;
+      const isMirror = nameIncludes(tokenText, ["mirror"]);
+      nextMaterial.opacity = isMirror ? 0.96 : 0.03;
+      nextMaterial.depthWrite = isMirror;
       return nextMaterial;
     }
 
@@ -2276,6 +2281,13 @@ if (!renderer) {
               return tuned;
             });
             child.material = Array.isArray(child.material) ? tunedMaterials : tunedMaterials[0];
+            if (materials.every((material) => {
+              const token = `${material.name || ""} ${meshName}`.toLowerCase();
+              return nameIncludes(token, ["glass", "window", "windshield"]) && !nameIncludes(token, ["mirror"]);
+            })) {
+              windowGlassMeshes.push(child);
+              child.visible = !windowGlassHidden;
+            }
           }
 
         }
@@ -2686,6 +2698,7 @@ if (!renderer) {
     <button type="button" data-map-label-mode="labels">Labels</button>
     <button type="button" data-map-label-mode="focus">Focus</button>
     <button type="button" data-map-label-mode="clean">Clean</button>
+    <button type="button" data-window-glass-toggle aria-pressed="false">Windows</button>
   `;
   viewerStage?.appendChild(mapModeBar);
 
@@ -2710,6 +2723,20 @@ if (!renderer) {
       button.setAttribute("aria-pressed", isActive ? "true" : "false");
     });
   }
+
+  const windowGlassButton = mapModeBar.querySelector("[data-window-glass-toggle]");
+  function applyWindowGlass() {
+    windowGlassMeshes.forEach((mesh) => { mesh.visible = !windowGlassHidden; });
+    windowGlassButton.classList.toggle("is-active", !windowGlassHidden);
+    windowGlassButton.setAttribute("aria-pressed", windowGlassHidden ? "false" : "true");
+    windowGlassButton.textContent = windowGlassHidden ? "Windows: Off" : "Windows: On";
+  }
+  windowGlassButton.addEventListener("click", () => {
+    windowGlassHidden = !windowGlassHidden;
+    localStorage.setItem(WINDOW_GLASS_KEY, windowGlassHidden ? "1" : "0");
+    applyWindowGlass();
+  });
+  applyWindowGlass();
 
   mapModeBar.addEventListener("click", (event) => {
     const button = event.target.closest("[data-map-label-mode]");
