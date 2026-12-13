@@ -53,8 +53,6 @@ body[data-site-theme="light"] {
 /* Visual polish pass */
 body {
   --bg-topo-opacity: 0.42;
-  --bg-wash-opacity: 0.22;
-  --bg-wash-blur: 20px;
   background:
     radial-gradient(circle at 50% -18%, rgba(121, 212, 255, 0.12), transparent 30%),
     radial-gradient(circle at 88% 8%, rgba(255, 145, 94, 0.055), transparent 28%),
@@ -63,11 +61,6 @@ body {
 
 body::before {
   opacity: 0.34;
-}
-
-body::after {
-  opacity: 0.18;
-  filter: blur(30px);
 }
 
 body[data-site-theme="light"] {
@@ -80,11 +73,6 @@ body[data-site-theme="light"] {
 
 body[data-site-theme="light"]::before {
   opacity: 0.18;
-}
-
-body[data-site-theme="light"]::after {
-  opacity: 0.12;
-  filter: blur(22px);
 }
 
 body[data-site-theme="light"] .topbar {
@@ -1583,33 +1571,6 @@ body::before {
   opacity: 0.7;
 }
 
-body::after {
-  content: "";
-  position: fixed;
-  inset: -20% -10%;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 20%, rgba(121, 212, 255, 0.16), transparent 34%),
-    radial-gradient(circle at 82% 18%, rgba(185, 141, 255, 0.14), transparent 32%),
-    radial-gradient(circle at 50% 84%, rgba(111, 255, 180, 0.08), transparent 28%);
-  mix-blend-mode: screen;
-  opacity: 0.44;
-  filter: blur(24px);
-  animation: auroraDrift 22s ease-in-out infinite alternate;
-}
-
-@keyframes auroraDrift {
-  0% {
-    transform: translate3d(-1.4%, -1.2%, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(1.2%, 0.8%, 0) scale(1.03);
-  }
-  100% {
-    transform: translate3d(-0.8%, 1.4%, 0) scale(1.04);
-  }
-}
-
 @keyframes holoSheen {
   0% {
     background-position: 0% 50%;
@@ -2375,7 +2336,6 @@ body.motion-off .section-reveal.is-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::after,
   .topbar::after,
   .viewer-stage::before,
   .viewer-backdrop::before {
@@ -14179,11 +14139,6 @@ body[data-site-theme="light"] .diagnostic-local-resume-card li span {
 }
 
 @media (max-width: 760px) {
-  body::after {
-    opacity: 0.28;
-    filter: blur(18px);
-  }
-
   html,
   body {
     max-width: 100%;
@@ -16843,11 +16798,6 @@ body {
 
 body::before {
   opacity: 0.34;
-}
-
-body::after {
-  opacity: 0.18;
-  filter: blur(30px);
 }
 
 .app-shell {
@@ -23319,9 +23269,7 @@ body[data-site-theme="light"] .section-utility-nav a.is-current-link {
   }
 }
 
-/* Background direction upgrade:
-   1) Topographic Service Map (contour lines + chart bands)
-   2) Garage Light Wash (angled bay-light beams + floor haze) */
+/* Topographic Service Map background (contour lines + chart bands) */
 body {
   background:
     radial-gradient(circle at 14% -8%, rgba(121, 212, 255, 0.12), transparent 34%),
@@ -23353,19 +23301,8 @@ body::before {
   opacity: var(--bg-topo-opacity);
 }
 
-body::after {
-  background:
-    linear-gradient(118deg, rgba(151, 224, 255, 0.18) 0%, rgba(151, 224, 255, 0) 34%),
-    linear-gradient(62deg, rgba(255, 187, 142, 0.12) 0%, rgba(255, 187, 142, 0) 38%),
-    radial-gradient(circle at 50% 108%, rgba(115, 180, 220, 0.15), transparent 42%);
-  opacity: var(--bg-wash-opacity);
-  filter: blur(var(--bg-wash-blur));
-}
-
 body[data-site-theme="light"] {
   --bg-topo-opacity: 0.34;
-  --bg-wash-opacity: 0.18;
-  --bg-wash-blur: 16px;
   background:
     radial-gradient(circle at 14% -8%, rgba(44, 137, 199, 0.12), transparent 32%),
     radial-gradient(circle at 88% 4%, rgba(215, 122, 69, 0.09), transparent 30%),
@@ -23396,37 +23333,20 @@ body[data-site-theme="light"]::before {
   opacity: var(--bg-topo-opacity);
 }
 
-body[data-site-theme="light"]::after {
-  background:
-    linear-gradient(118deg, rgba(107, 177, 220, 0.18) 0%, rgba(107, 177, 220, 0) 34%),
-    linear-gradient(62deg, rgba(226, 150, 104, 0.12) 0%, rgba(226, 150, 104, 0) 38%),
-    radial-gradient(circle at 50% 108%, rgba(133, 173, 204, 0.14), transparent 42%);
-  opacity: var(--bg-wash-opacity);
-  filter: blur(var(--bg-wash-blur));
-}
-
 body[data-bg-intensity="subtle"] {
   --bg-topo-opacity: 0.22;
-  --bg-wash-opacity: 0.11;
-  --bg-wash-blur: 14px;
 }
 
 body[data-bg-intensity="balanced"] {
   --bg-topo-opacity: 0.42;
-  --bg-wash-opacity: 0.22;
-  --bg-wash-blur: 20px;
 }
 
 body[data-site-theme="light"][data-bg-intensity="balanced"] {
   --bg-topo-opacity: 0.34;
-  --bg-wash-opacity: 0.18;
-  --bg-wash-blur: 16px;
 }
 
 body[data-bg-intensity="cinematic"] {
   --bg-topo-opacity: 0.56;
-  --bg-wash-opacity: 0.3;
-  --bg-wash-blur: 24px;
 }
 
 /* Drive map page */
@@ -24253,8 +24173,6 @@ body[data-site-theme="light"] .home-agent-card strong {
 
 body[data-site-theme="light"][data-bg-intensity="cinematic"] {
   --bg-topo-opacity: 0.46;
-  --bg-wash-opacity: 0.24;
-  --bg-wash-blur: 20px;
 }
 
 .background-intensity-button[data-bg-intensity-state="subtle"] {
