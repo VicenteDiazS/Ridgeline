@@ -24594,6 +24594,7 @@ body.ridgeline-home .home-extra-tools-grid .viewer-quick-menu-panel:not([hidden]
 
   body.ridgeline-home main {
     margin-top: 4px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   body.ridgeline-home main > #viewer:first-child {
@@ -24617,4 +24618,59 @@ body.ridgeline-home .home-extra-tools-grid .viewer-quick-menu-panel:not([hidden]
   body.ridgeline-home #viewer .map-mini-legend {
     display: none;
   }
+}
+
+/* Color accents for the dark home screen, without changing the light theme. */
+body.ridgeline-home:not([data-site-theme="light"]) {
+  --home-line: rgba(222, 138, 145, .4);
+  --home-accent: #ffa8a8;
+  --home-card: #292b30;
+  --home-card-hover: #3a3034;
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) .topbar {
+  border-color: rgba(233, 124, 132, .45);
+  background: linear-gradient(110deg, #522a2e, #26292e 56%, #303136);
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) .topbar .brand {
+  color: #fff2f2;
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) main > #viewer:first-child {
+  background: linear-gradient(135deg, #42262b, #24262b 55%, #303237);
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) main > #viewer:first-child .viewer-stage {
+  border-color: rgba(230, 136, 143, .48);
+  background: linear-gradient(125deg, #50272d, #292b30 52%, #383a3d);
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) .viewer-backdrop {
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(195, 59, 69, .3), transparent 50%),
+    radial-gradient(ellipse at 85% 20%, rgba(154, 163, 172, .13), transparent 49%),
+    radial-gradient(ellipse at 50% 90%, rgba(138, 150, 158, .17), transparent 48%);
+}
+
+body.ridgeline-home:not([data-site-theme="light"]) .home-drive-links a:nth-child(1) svg { stroke: #ff9a9f; }
+body.ridgeline-home:not([data-site-theme="light"]) .home-drive-links a:nth-child(2) svg { stroke: #ffc47e; }
+body.ridgeline-home:not([data-site-theme="light"]) .home-drive-links a:nth-child(3) svg { stroke: #9fd9e0; }
+body.ridgeline-home:not([data-site-theme="light"]) .home-drive-links a:nth-child(4) svg { stroke: #b9d994; }
+
+body.ridgeline-home:not([data-site-theme="light"]) .ridgeline-shortcut:nth-child(1) {
+  background: #603037 !important;
+  border-color: #d78c91 !important;
+}
+body.ridgeline-home:not([data-site-theme="light"]) .ridgeline-shortcut:nth-child(2) {
+  background: #50402b !important;
+  border-color: #caa571 !important;
+}
+body.ridgeline-home:not([data-site-theme="light"]) .ridgeline-shortcut:nth-child(3) {
+  background: #294b50 !important;
+  border-color: #87bcc1 !important;
+}
+body.ridgeline-home:not([data-site-theme="light"]) .ridgeline-shortcut:nth-child(4) {
+  background: #3a4240 !important;
+  border-color: #a4bab2 !important;
 }
