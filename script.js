@@ -1234,7 +1234,7 @@ if (!renderer) {
   controls.maxDistance = isPhoneViewer ? 26 : 16;
   controls.target.copy(defaultCameraTarget);
   controls.autoRotate = true;
-  controls.autoRotateSpeed = 2.4;
+  controls.autoRotateSpeed = isLowMemoryViewer ? 4.8 : 2.4;
   renderer.domElement.style.touchAction = "none";
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
