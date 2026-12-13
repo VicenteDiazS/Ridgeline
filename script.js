@@ -2471,10 +2471,6 @@ if (!renderer) {
       }
     };
 
-    if (!data && navigator.onLine === false) {
-      await useSavedAlternate();
-      if (!data) throw new Error("The full 3D truck isn't saved yet. Open this page on Wi-Fi and let it finish loading once.");
-    }
     if (!data) {
       try {
         data = await downloadTruck(request);
