@@ -24308,7 +24308,7 @@ body.ridgeline-home .topbar {
   min-height: 58px;
 }
 body.ridgeline-home .topbar .brand {
-  font-size: clamp(1.12rem, 5vw, 1.45rem);
+  font-size: clamp(1.2rem, 5vw, 1.55rem);
   text-wrap: nowrap;
   padding: 0;
 }
@@ -24346,12 +24346,12 @@ body.ridgeline-home .home-drive-header h1 {
 body.ridgeline-home .home-drive-header p { margin: 0; }
 body.ridgeline-home .home-drive-header .eyebrow {
   color: var(--home-accent);
-  font-size: .8rem;
+  font-size: .9rem;
   margin-bottom: .25rem;
 }
 body.ridgeline-home .home-drive-header > p {
   color: var(--home-muted);
-  font-size: .875rem;
+  font-size: 1rem;
   text-align: right;
   max-width: 16ch;
 }
@@ -24400,15 +24400,18 @@ body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary:focu
 }
 body.ridgeline-home .home-drive-links svg {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
   stroke: var(--home-accent);
   stroke-width: 1.7px;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
-body.ridgeline-home .home-drive-links strong { display: block; font-size: .94rem; line-height: 1.2; }
-body.ridgeline-home .home-drive-links small { display: block; margin-top: 2px; font-size: .81rem; color: var(--home-muted); }
+body.ridgeline-home .home-drive-links strong { display: block; font-size: 1.05rem; line-height: 1.2; }
+body.ridgeline-home .home-drive-links small { display: block; margin-top: 2px; font-size: .9rem; color: var(--home-muted); }
+body.ridgeline-home :is(.callout-pill, .map-mode-switch button, .viewer-tools-button, .viewer-toggle, .viewer-link) {
+  font-size: .8rem;
+}
 body.ridgeline-home .viewer-console { flex-wrap: wrap; overflow: visible; }
 body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary {
   min-height: 44px;
@@ -24418,7 +24421,7 @@ body.ridgeline-home :is(.home-extra-tools,.home-reference-drawer) > summary {
   gap: 12px;
   padding: 7px 12px;
   color: var(--home-ink);
-  font-size: .94rem;
+  font-size: 1.05rem;
   border: 1px solid var(--home-line);
   border-radius: 10px;
   background: var(--home-card);
@@ -24450,7 +24453,7 @@ body.ridgeline-home .viewer-stage .hud-topbar { opacity: .86; }
 @media (max-width: 600px) {
   body.ridgeline-home main > #viewer:first-child .viewer-stage { min-height: clamp(330px, 49svh, 500px); }
   body.ridgeline-home .home-drive-links { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.ridgeline-home .home-drive-header > p { font-size: .78rem; }
+  body.ridgeline-home .home-drive-header > p { font-size: .9rem; }
   body.ridgeline-home .viewer-stage .hud-topbar { justify-content: center; }
 }
 
@@ -24478,7 +24481,7 @@ body.ridgeline-home .topbar .topbar-actions > :is([data-open-search], [data-open
   min-width: 44px;
   padding: 0 10px;
   gap: 6px;
-  font-size: .85rem;
+  font-size: .95rem;
 }
 body.ridgeline-home #viewer > .home-drive-header { order: 0; }
 body.ridgeline-home #viewer > .viewer-layout { order: 1; }
