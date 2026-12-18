@@ -38,6 +38,7 @@ If you want, different tags can later point to section anchors like:
 
 ## Notes
 
+- The Raspberry Pi can search an owner's locally installed workshop manual from **Menu → Workshop Manual** or the site search. The PDF and its index stay on the Pi and are not published to GitHub. To rebuild them, run `python3 tools/build-manual-index.py /path/to/manual.pdf` on the Pi, then restart the Ridgeline launcher and the `ridgeline-manual-ocr` user service. OCR scans every page in the background, pauses for heat, resumes after restarts, and may miss small or unclear image text.
 - The site currently links to owner-manual resources and keeps fuse guidance conservative.
 - Exact fuse assignments should always be cross-checked against the fuse box cover and the 2019 owner's manual before replacing a fuse.
 - Devices reporting 2 GB of memory or less use a simplified truck model and lighter rendering for smoother interaction; the full model remains available on other devices.

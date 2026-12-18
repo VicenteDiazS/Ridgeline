@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071019" />
+    <title>Workshop Manual | Ridgeline</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="manual.css" />
+    <script src="manual.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="index.html">Home</a>
+      <h1>Workshop Manual</h1>
+      <a href="start.html">Menu</a>
+    </header>
+    <main>
+      <section id="manual-search-view">
+      <p>Search your locally stored 2017–2019 Ridgeline manual. Check the original page and confirm the applicable vehicle before service.</p>
+      <form id="manual-search" role="search">
+        <label for="manual-query">Part, symptom or procedure</label>
+        <div class="search-row">
+          <input id="manual-query" name="q" type="search" maxlength="200" autocomplete="off" />
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <p id="manual-status" role="status" aria-live="polite">Checking local manual…</p>
+      <p id="manual-ocr-status" role="status" aria-live="polite"></p>
+      <div class="manual-actions">
+        <a id="open-manual" href="manual.html?page=1">Open full manual</a>
+      </div>
+      <section id="manual-results" aria-label="Manual search results"></section>
+      <div id="manual-pagination" class="manual-actions" hidden>
+        <button id="manual-previous" type="button">Previous</button>
+        <button id="manual-next" type="button">Next</button>
+      </div>
+      </section>
+      <section id="manual-reader" hidden>
+        <div class="reader-controls">
+          <a id="back-to-results" href="manual.html">Back to search</a>
+          <span id="reader-page"></span>
+          <a id="open-original" href="/__ridgeline_local_launcher__/manual/pdf">Open PDF directly</a>
+        </div>
+        <iframe id="manual-pdf" title="Workshop manual PDF"></iframe>
+      </section>
+    </main>
+  </body>
+</html>

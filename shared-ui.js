@@ -5116,6 +5116,7 @@ function buildSearchModal() {
         <button class="modal-close" type="button" data-close-search aria-label="Close search">Close</button>
       </div>
       <input class="search-input" id="site-search-input" type="search" placeholder="Search fuses, specs, acronyms, pages..." />
+      <p><a class="utility-link" data-search-manual href="manual.html">Search the workshop manual on this Pi</a></p>
       <section class="search-lens-strip" aria-label="How search understands this query" data-search-lens-strip hidden>
         <div class="search-lens-head">
           <strong>Search Lens</strong>
@@ -5906,6 +5907,7 @@ function searchEntries(entries, query = "") {
 
 const searchModal = buildSearchModal();
 const searchInput = searchModal.querySelector("#site-search-input");
+const searchManual = searchModal.querySelector("[data-search-manual]");
 const searchResults = searchModal.querySelector("#site-search-results");
 const searchOfflineCard = searchModal.querySelector("[data-search-offline-card]");
 const searchLensStrip = searchModal.querySelector("[data-search-lens-strip]");
@@ -6112,6 +6114,7 @@ function renderSearchEntries(results) {
 
 function renderResults(query = "") {
   const trimmedQuery = `${query || ""}`.trim();
+  searchManual.href = trimmedQuery ? `manual.html?q=${encodeURIComponent(trimmedQuery)}` : "manual.html";
   const requestId = `${Date.now()}-${Math.random()}`;
   searchResults.dataset.requestId = requestId;
 

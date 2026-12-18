@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual Indexing Progress | Ridgeline</title>
+  <style>
+    :root { color-scheme: dark; font: 18px system-ui, sans-serif; background: #071019; color: #eef8ff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    main { width: min(680px, 100%); padding: 28px; border: 1px solid #29445a; border-radius: 22px; background: #0e1c28; box-shadow: 0 18px 55px #0008; }
+    h1 { margin: 0 0 6px; font-size: 1.8rem; }
+    .subtle { margin: 0 0 24px; color: #a9c0d0; }
+    .track { height: 28px; overflow: hidden; border-radius: 999px; background: #1b3040; }
+    .bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #17a8e0, #6fe0c3); transition: width .4s ease; }
+    .percent { margin: 12px 0 22px; font-size: 2.5rem; font-weight: 750; }
+    dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+    div.card { padding: 15px; border-radius: 14px; background: #142735; }
+    dt { color: #9fb7c6; font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; }
+    dd { margin: 5px 0 0; font-size: 1.18rem; font-weight: 650; }
+    .status { margin-top: 18px; color: #b8d0de; }
+    .error { color: #ff9e9e; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    button { border: 0; border-radius: 11px; padding: 11px 18px; background: #dff7ff; color: #09202c; font: inherit; font-weight: 700; cursor: pointer; }
+    button.shutdown { margin-left: auto; background: #ffb4a8; }
+    button:disabled { cursor: wait; opacity: .6; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Workshop Manual Indexing</h1>
+    <p class="subtle">Live progress from this Raspberry Pi</p>
+    <div class="track" role="progressbar" aria-label="Manual OCR progress" aria-valuemin="0" aria-valuemax="100">
+      <div class="bar" id="bar"></div>
+    </div>
+    <p class="percent" id="percent">Loading…</p>
+    <dl>
+      <div class="card"><dt>Pages</dt><dd id="pages">—</dd></div>
+      <div class="card"><dt>Remaining</dt><dd id="remaining">—</dd></div>
+      <div class="card"><dt>Current speed</dt><dd id="speed">Measuring…</dd></div>
+      <div class="card"><dt>Estimated finish</dt><dd id="eta">Measuring…</dd></div>
+      <div class="card"><dt>Pi temperature</dt><dd id="temperature">—</dd></div>
+      <div class="card"><dt>Service</dt><dd id="service">—</dd></div>
+    </dl>
+    <p class="status" id="status">Refreshing every 5 seconds.</p>
+    <div class="actions">
+      <button type="button" onclick="location.reload()">Refresh now</button>
+      <button type="button" class="shutdown" id="shutdown">Safely shut down Pi</button>
+    </div>
+  </main>
+  <script>
+    const endpoint = "/__ridgeline_local_launcher__";
+    const byId = (id) => document.getElementById(id);
+    function duration(minutes) {
+      if (!Number.isFinite(minutes)) return "Measuring…";
+      if (minutes < 1) return "less than 1 minute";
+      if (minutes < 60) return `about ${Math.round(minutes)} minutes`;
+      return `about ${(minutes / 60).toFixed(1)} hours`;
+    }
+
+    async function json(path) {
+      const response = await fetch(endpoint + path, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Local service returned ${response.status}`);
+      return response.json();
+    }
+
+    async function refresh() {
+      try {
+        const manual = await json("/manual/status");
+        const complete = manual.ocrPages;
+        const left = Math.max(0, manual.pages - complete);
+        const percent = manual.pages ? complete / manual.pages * 100 : 0;
+        const rate = manual.ocrRatePagesPerMinute;
+        if (Number.isFinite(rate) && rate > 0) {
+          byId("speed").textContent = `${rate.toFixed(1)} pages/min`;
+          byId("eta").textContent = duration(left / rate);
+        }
+        byId("bar").style.width = `${percent}%`;
+        byId("bar").parentElement.setAttribute("aria-valuenow", percent.toFixed(1));
+        byId("percent").textContent = `${percent.toFixed(1)}%`;
+        byId("pages").textContent = `${complete.toLocaleString()} / ${manual.pages.toLocaleString()}`;
+        byId("remaining").textContent = left.toLocaleString();
+        byId("temperature").textContent = "See Pi header";
+        byId("service").textContent = manual.ocrState;
+        byId("status").textContent = manual.ocrState === "complete"
+          ? "All manual pages have been scanned."
+          : `Live — updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" })}`;
+        byId("status").classList.remove("error");
+      } catch (error) {
+        byId("status").textContent = "Cannot reach the local Ridgeline service. Open the Ridgeline shortcut first, then refresh.";
+        byId("status").classList.add("error");
+        byId("service").textContent = "Unavailable";
+      }
+    }
+    refresh();
+    setInterval(refresh, 5000);
+    byId("shutdown").addEventListener("click", async () => {
+      const confirmed = window.confirm(
+        "Shut down the Raspberry Pi safely?\n\nOCR progress is saved after each page. Wait for the activity light to stop before disconnecting power."
+      );
+      if (!confirmed) return;
+      const button = byId("shutdown");
+      button.disabled = true;
+      button.textContent = "Shutting down…";
+      byId("status").textContent = "Sending the safe shutdown command…";
+      try {
+        const control = await json("/manual/control-token");
+        const response = await fetch(`${endpoint}/system/power?action=poweroff`, {
+          method: "POST",
+          headers: { "X-Ridgeline-Token": control.token },
+        });
+        if (!response.ok) throw new Error(`Shutdown request returned ${response.status}`);
+        byId("status").textContent = "Shutdown started. Wait for the activity light to stop before disconnecting power.";
+      } catch (error) {
+        button.disabled = false;
+        button.textContent = "Safely shut down Pi";
+        byId("status").textContent = `Could not shut down: ${error.message}`;
+        byId("status").classList.add("error");
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ridgeline-console-v486";
+const CACHE_NAME = "ridgeline-console-v492";
 // Bump this version when model or texture assets change.
 const MODEL_CACHE_NAME = "ridgeline-models-v1";
 const CACHE_PREFIX = "ridgeline-console-";
@@ -13,6 +13,10 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./start.html",
+  "./manual.html",
+  "./manual-progress.html",
+  "./manual.css",
+  "./manual.js",
   "./drive-map.html",
   "./hood.html",
   "./cabin.html",
