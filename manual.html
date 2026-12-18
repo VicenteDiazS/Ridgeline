@@ -4,8 +4,13 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#071019" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ridgeline Manual" />
     <title>Workshop Manual | Ridgeline</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="assets/icons/ridgeline-icon-180.png" />
+    <link rel="manifest" href="manual-manifest.json" />
     <link rel="stylesheet" href="manual.css" />
     <script src="manual.js" defer></script>
   </head>
@@ -16,15 +21,26 @@
       <a href="start.html">Menu</a>
     </header>
     <main>
+      <aside class="phone-tip" id="phone-tip" hidden>
+        <strong>One-tap access:</strong> tap Share, then <strong>Add to Home Screen</strong>.
+        <button type="button" id="dismiss-phone-tip" aria-label="Dismiss home screen tip">×</button>
+      </aside>
       <section id="manual-search-view">
       <p>Search your locally stored 2017–2019 Ridgeline manual. Check the original page and confirm the applicable vehicle before service.</p>
       <form id="manual-search" role="search">
         <label for="manual-query">Part, symptom or procedure</label>
         <div class="search-row">
-          <input id="manual-query" name="q" type="search" maxlength="200" autocomplete="off" />
+          <input id="manual-query" name="q" type="search" maxlength="200" autocomplete="off"
+            enterkeyhint="search" placeholder="Try “rear brake pads”" />
           <button type="submit">Search</button>
         </div>
       </form>
+      <div class="quick-searches" id="manual-quick-searches" aria-label="Suggested searches" hidden>
+        <button type="button" data-query="rear brake pads">Rear brakes</button>
+        <button type="button" data-query="oil capacity">Oil capacity</button>
+        <button type="button" data-query="fuse box">Fuses</button>
+        <button type="button" data-query="tire pressure">Tire pressure</button>
+      </div>
       <p id="manual-status" role="status" aria-live="polite">Checking local manual…</p>
       <p id="manual-ocr-status" role="status" aria-live="polite"></p>
       <div class="manual-actions">
@@ -41,8 +57,22 @@
           <a id="back-to-results" href="manual.html">Back to search</a>
           <span id="reader-page"></span>
           <a id="open-original" href="/__ridgeline_local_launcher__/manual/pdf">Open PDF directly</a>
+          <button id="manual-previous-page" type="button">Previous page</button>
+          <label class="page-jump" for="manual-page-number">Page
+            <input id="manual-page-number" type="number" min="1" max="5537" inputmode="numeric" />
+          </label>
+          <button id="manual-go-page" type="button">Go</button>
+          <button id="manual-next-page" type="button">Next page</button>
+          <div class="zoom-controls" aria-label="Page zoom">
+            <button id="manual-zoom-out" type="button" aria-label="Zoom out">−</button>
+            <button id="manual-zoom-fit" type="button">Fit</button>
+            <button id="manual-zoom-in" type="button" aria-label="Zoom in">+</button>
+          </div>
         </div>
-        <iframe id="manual-pdf" title="Workshop manual PDF"></iframe>
+        <div id="manual-page-view" class="manual-page-view">
+          <p id="manual-page-loading" role="status">Loading page…</p>
+          <img id="manual-page-image" alt="Workshop manual page" />
+        </div>
       </section>
     </main>
   </body>
