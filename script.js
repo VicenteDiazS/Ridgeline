@@ -1222,7 +1222,7 @@ if (!renderer) {
   viewerElement.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x08111c, 24, 46);
+  scene.fog = new THREE.Fog(0x5d7280, 24, 46);
 
   const camera = new THREE.PerspectiveCamera(isPhoneViewer ? 50 : 39, 1, 0.1, 100);
   camera.position.copy(defaultCameraPosition);
@@ -1239,14 +1239,14 @@ if (!renderer) {
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = isLowMemoryViewer ? 1.05 : 0.96;
+  renderer.toneMappingExposure = isLowMemoryViewer ? 1.06 : 0.98;
 
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.03).texture;
 
-  scene.add(new THREE.HemisphereLight(isLowMemoryViewer ? 0xf2f6ff : 0xdff4ff, 0x122030, isLowMemoryViewer ? 1.05 : 1.34));
+  scene.add(new THREE.HemisphereLight(isLowMemoryViewer ? 0xf7fbff : 0xffffff, 0x263541, isLowMemoryViewer ? 1.08 : 1.28));
 
-  const keyLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xfff8ef : 0xe3f5ff, isLowMemoryViewer ? 2.75 : 2.45);
+  const keyLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xfff8ef : 0xeef8ff, isLowMemoryViewer ? 2.65 : 2.75);
   if (isLowMemoryViewer) {
     keyLight.position.set(-5.5, 7.5, 5);
   } else {
@@ -1263,7 +1263,7 @@ if (!renderer) {
   keyLight.shadow.bias = -0.0002;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xc3e6ff : 0x7ecfff, isLowMemoryViewer ? 1.1 : 1.4);
+  const rimLight = new THREE.DirectionalLight(isLowMemoryViewer ? 0xd8efff : 0x8ddcff, isLowMemoryViewer ? 1.25 : 1.78);
   rimLight.position.set(-8, 4.8, -3.8);
   scene.add(rimLight);
 
@@ -1273,7 +1273,7 @@ if (!renderer) {
     scene.add(fillLight);
   }
 
-  const warmLight = new THREE.DirectionalLight(0xffd6b8, 1.05);
+  const warmLight = new THREE.DirectionalLight(0xffd6b8, 1.02);
   warmLight.position.set(1.8, 3.8, -6.5);
   scene.add(warmLight);
 
@@ -1291,20 +1291,20 @@ if (!renderer) {
     scene.add(frontLiftLight);
   }
 
-  const stageGlow = new THREE.PointLight(0x61dfff, 6.4, 18, 2);
+  const stageGlow = new THREE.PointLight(0x8ce8ff, 4.8, 18, 2);
   stageGlow.position.set(0.15, 0.88, 0.1);
   scene.add(stageGlow);
 
-  const warmUnderglow = new THREE.PointLight(0xff915e, 4.2, 14, 2);
+  const warmUnderglow = new THREE.PointLight(0xffa16f, 2.8, 14, 2);
   warmUnderglow.position.set(-1.2, 0.5, -1.8);
   scene.add(warmUnderglow);
 
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(7.5, 80),
     new THREE.MeshBasicMaterial({
-      color: 0x16354b,
+      color: 0x182832,
       transparent: true,
-      opacity: 0.32
+      opacity: 0.44
     })
   );
   floor.rotation.x = -Math.PI / 2;
@@ -1323,6 +1323,21 @@ if (!renderer) {
   floorHalo.rotation.x = -Math.PI / 2;
   floorHalo.position.y = 0.032;
   scene.add(floorHalo);
+
+  const floorEdgeLight = new THREE.Mesh(
+    new THREE.RingGeometry(5.72, 5.8, 128),
+    new THREE.MeshBasicMaterial({
+      color: 0xa9e8ff,
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    })
+  );
+  floorEdgeLight.rotation.x = -Math.PI / 2;
+  floorEdgeLight.position.y = 0.037;
+  scene.add(floorEdgeLight);
 
   const floorInnerHalo = new THREE.Mesh(
     new THREE.RingGeometry(2.05, 3.15, 80),
@@ -1356,6 +1371,7 @@ if (!renderer) {
   const meshRegistry = new Map();
   const highlightOutlines = new Map();
   const explodableNodes = [];
+  const contactShadows = [];
   let importedModelRoot = null;
   let explodedMode = false;
   let cinematicMode = false;
@@ -2217,12 +2233,12 @@ if (!renderer) {
       ])
     ) {
       clearDiffuseMap();
-      nextMaterial.color = new THREE.Color(0x454b50);
-      nextMaterial.metalness = 0.38;
-      nextMaterial.roughness = 0.58;
-      nextMaterial.clearcoat = 0.22;
-      nextMaterial.clearcoatRoughness = 0.52;
-      nextMaterial.specularIntensity = 0.28;
+      nextMaterial.color = new THREE.Color(0x555f67);
+      nextMaterial.metalness = 0.44;
+      nextMaterial.roughness = 0.34;
+      nextMaterial.clearcoat = 0.58;
+      nextMaterial.clearcoatRoughness = 0.24;
+      nextMaterial.specularIntensity = 0.58;
       return nextMaterial;
     }
 
@@ -2236,12 +2252,12 @@ if (!renderer) {
 
     if (sourceHsl.l >= 0.32) {
       clearDiffuseMap();
-      nextMaterial.color = new THREE.Color(0x454b50);
-      nextMaterial.metalness = 0.38;
-      nextMaterial.roughness = 0.58;
-      nextMaterial.clearcoat = 0.22;
-      nextMaterial.clearcoatRoughness = 0.52;
-      nextMaterial.specularIntensity = 0.28;
+      nextMaterial.color = new THREE.Color(0x555f67);
+      nextMaterial.metalness = 0.44;
+      nextMaterial.roughness = 0.34;
+      nextMaterial.clearcoat = 0.58;
+      nextMaterial.clearcoatRoughness = 0.24;
+      nextMaterial.specularIntensity = 0.58;
       return nextMaterial;
     }
 
@@ -2250,6 +2266,86 @@ if (!renderer) {
     nextMaterial.metalness = 0.06;
     nextMaterial.roughness = 0.97;
     return nextMaterial;
+  }
+
+  function createContactShadowTexture() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const context = canvas.getContext("2d");
+    const gradient = context.createRadialGradient(64, 64, 4, 64, 64, 62);
+    gradient.addColorStop(0, "rgba(0, 0, 0, 0.9)");
+    gradient.addColorStop(0.22, "rgba(0, 0, 0, 0.76)");
+    gradient.addColorStop(0.58, "rgba(0, 0, 0, 0.3)");
+    gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 128, 128);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+  }
+
+  const contactShadowTexture = createContactShadowTexture();
+
+  function addTireContactShadows(modelRoot) {
+    contactShadows.forEach((shadow) => truck.remove(shadow));
+    contactShadows.length = 0;
+    modelRoot.updateWorldMatrix(true, true);
+    const tireBounds = [];
+    modelRoot.traverse((child) => {
+      if (!child.isMesh) return;
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      const token = `${child.name || ""} ${child.parent?.name || ""} ${materials.map((material) => material?.name || "").join(" ")}`.toLowerCase();
+      if (!nameIncludes(token, ["tire", "tyre"]) || nameIncludes(token, ["tirewall"])) return;
+      const bounds = new THREE.Box3().setFromObject(child);
+      const center = bounds.getCenter(new THREE.Vector3());
+      if (tireBounds.every((entry) => entry.center.distanceTo(center) > 0.42)) {
+        tireBounds.push({ bounds, center });
+      }
+    });
+
+    if (!tireBounds.length) {
+      [
+        [-1.9, 1.08],
+        [-1.9, -1.08],
+        [1.9, 1.08],
+        [1.9, -1.08]
+      ].forEach(([x, z]) => tireBounds.push({
+        center: new THREE.Vector3(x, 0.03, z),
+        bounds: new THREE.Box3(
+          new THREE.Vector3(x - 0.42, 0.02, z - 0.2),
+          new THREE.Vector3(x + 0.42, 0.68, z + 0.2)
+        )
+      }));
+    }
+
+    tireBounds
+      .sort((a, b) => a.center.x - b.center.x || a.center.z - b.center.z)
+      .slice(0, 4)
+      .forEach(({ bounds, center }) => {
+        const size = bounds.getSize(new THREE.Vector3());
+        const localCenter = truck.worldToLocal(center.clone());
+        const shadow = new THREE.Mesh(
+          new THREE.PlaneGeometry(1, 1),
+          new THREE.MeshBasicMaterial({
+            map: contactShadowTexture,
+            transparent: true,
+            opacity: 0.58,
+            depthWrite: false,
+            toneMapped: false
+          })
+        );
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.set(localCenter.x, 0.045, localCenter.z);
+        shadow.scale.set(
+          Math.max(0.72, Math.max(size.x, size.z) * 1.42),
+          Math.max(0.34, Math.min(size.x, size.z) * 2.05),
+          1
+        );
+        shadow.renderOrder = 1;
+        truck.add(shadow);
+        contactShadows.push(shadow);
+      });
   }
 
   function applyLoadedModel(modelRoot) {
@@ -2332,6 +2428,7 @@ if (!renderer) {
       modelRoot.rotation.y += Math.PI;
       truck.add(modelRoot);
       importedModelRoot = modelRoot;
+      addTireContactShadows(modelRoot);
       refreshExplodableNodes(modelRoot);
       if (explodedMode) {
         applyExplodedState(true);
@@ -3445,14 +3542,17 @@ if (!renderer) {
     truck.scale.setScalar(1);
     truck.position.y = sceneFrameOffset.y;
 
-    keyLight.intensity = 2.45;
-    rimLight.intensity = 1.4;
-    warmLight.intensity = 1.05;
-    stageGlow.intensity = 4.2 + Math.sin(now * 0.0024) * 0.72;
-    warmUnderglow.intensity = 2.9 + Math.cos(now * 0.0021) * 0.45;
-    floor.material.opacity = 0.36;
+    keyLight.intensity = useLightweightRendering ? 2.65 : 2.75;
+    rimLight.intensity = useLightweightRendering ? 1.25 : 1.78;
+    warmLight.intensity = 1.02;
+    stageGlow.intensity = 4.2 + Math.sin(now * 0.0024) * 0.46;
+    warmUnderglow.intensity = 2.9 + Math.cos(now * 0.0021) * 0.3;
+    floor.material.opacity = 0.44;
     floorHalo.material.opacity = 0.18 + Math.sin(now * 0.002) * 0.01;
     floorInnerHalo.material.opacity = 0.115 + Math.cos(now * 0.0026) * 0.008;
+    floorEdgeLight.material.opacity = document.body.classList.contains("motion-reduced")
+      ? 0.26
+      : 0.25 + Math.sin(now * 0.0018) * 0.035;
 
     if (cameraTween) {
       const t = THREE.MathUtils.clamp((now - cameraTween.start) / cameraTween.duration, 0, 1);
