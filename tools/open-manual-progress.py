@@ -33,4 +33,10 @@ if not server_ready():
             break
         time.sleep(0.25)
 
-subprocess.run(["chromium", "--new-window", URL], check=False)
+subprocess.run([
+    "chromium",
+    f"--app={URL}",
+    "--start-fullscreen",
+    "--disable-session-crashed-bubble",
+    "--no-first-run",
+], check=False)

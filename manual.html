@@ -11,11 +11,11 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="assets/icons/ridgeline-icon-180.png" />
     <link rel="manifest" href="manual-manifest.json" />
-    <link rel="stylesheet" href="manual.css" />
-    <script src="manual.js" defer></script>
+    <link rel="stylesheet" href="manual.css?v=20261218c" />
+    <script src="manual.js?v=20261218b" defer></script>
   </head>
   <body>
-    <header>
+    <header class="site-header">
       <a href="index.html">Home</a>
       <h1>Workshop Manual</h1>
       <a href="start.html">Menu</a>
@@ -53,26 +53,68 @@
       </div>
       </section>
       <section id="manual-reader" hidden>
-        <div class="reader-controls">
-          <a id="back-to-results" href="manual.html">Back to search</a>
-          <span id="reader-page"></span>
-          <a id="open-original" href="/__ridgeline_local_launcher__/manual/pdf">Open PDF directly</a>
-          <button id="manual-previous-page" type="button">Previous page</button>
-          <label class="page-jump" for="manual-page-number">Page
-            <input id="manual-page-number" type="number" min="1" max="5537" inputmode="numeric" />
-          </label>
-          <button id="manual-go-page" type="button">Go</button>
-          <button id="manual-next-page" type="button">Next page</button>
-          <div class="zoom-controls" aria-label="Page zoom">
+        <div class="reader-toolbar">
+          <a id="back-to-results" class="reader-toolbar-link" href="manual.html" aria-label="Back to manual search">
+            <span aria-hidden="true">‹</span> Search
+          </a>
+          <div class="reader-title">
+            <strong id="reader-page"></strong>
+            <span id="manual-offline-status">Saved on this iPhone</span>
+          </div>
+          <button id="open-downloads" type="button" aria-haspopup="dialog">Download</button>
+        </div>
+        <div id="manual-page-view" class="manual-page-view">
+          <div class="reader-page-tools" aria-label="Page display">
             <button id="manual-zoom-out" type="button" aria-label="Zoom out">−</button>
             <button id="manual-zoom-fit" type="button">Fit</button>
             <button id="manual-zoom-in" type="button" aria-label="Zoom in">+</button>
           </div>
-        </div>
-        <div id="manual-page-view" class="manual-page-view">
           <p id="manual-page-loading" role="status">Loading page…</p>
           <img id="manual-page-image" alt="Workshop manual page" />
         </div>
+        <div class="reader-bottom-bar">
+          <button id="manual-previous-page" type="button" aria-label="Previous page">
+            <span aria-hidden="true">←</span> Previous
+          </button>
+          <form id="manual-page-form" class="reader-page-form">
+            <label for="manual-page-number">Page</label>
+            <input id="manual-page-number" type="number" min="1" max="5537" inputmode="numeric" aria-label="Page number" />
+            <button id="manual-go-page" type="submit">Go</button>
+          </form>
+          <button id="manual-next-page" type="button" aria-label="Next page">
+            Next <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <dialog id="manual-download-dialog" class="download-dialog">
+          <div class="download-sheet">
+            <div class="download-sheet-head">
+              <div>
+                <p class="eyebrow">Keep a copy on this iPhone</p>
+                <h2>Download PDF</h2>
+              </div>
+              <button id="close-downloads" type="button" aria-label="Close download options">×</button>
+            </div>
+            <a id="open-original" class="download-full" href="/__ridgeline_local_launcher__/manual/pdf?download=1" target="_blank" rel="noopener" download>
+              <strong>Full workshop manual</strong>
+              <span>5,537 pages · about 100 MB</span>
+            </a>
+            <div class="download-range">
+              <h3>Save a section</h3>
+              <p>Choose up to 100 pages, then open the PDF and tap Share → Save to Files.</p>
+              <div class="download-range-fields">
+                <label>From
+                  <input id="manual-download-from" type="number" min="1" max="5537" inputmode="numeric" required />
+                </label>
+                <label>To
+                  <input id="manual-download-to" type="number" min="1" max="5537" inputmode="numeric" required />
+                </label>
+              </div>
+              <button id="download-manual-section" type="button">Download pages</button>
+              <p id="download-status" role="status" aria-live="polite"></p>
+            </div>
+            <p class="download-help">If the Pi powers off, this screen keeps the pages already loaded. Save important pages to Files for reliable offline use.</p>
+          </div>
+        </dialog>
       </section>
     </main>
   </body>
