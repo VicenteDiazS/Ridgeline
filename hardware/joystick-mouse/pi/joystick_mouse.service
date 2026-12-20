@@ -1,0 +1,14 @@
+[Unit]
+Description=Ridgeline ESP8266 wireless joystick mouse
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/usr/sbin/modprobe uinput
+ExecStart=/usr/bin/python3 /usr/local/lib/ridgeline-joystick/joystick_mouse.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

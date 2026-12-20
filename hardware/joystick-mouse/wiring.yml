@@ -1,0 +1,161 @@
+connectors:
+  ESP:
+    type: NodeMCU ESP8266
+    subtype: ESP-12E / ESP-12F development board
+    pincount: 9
+    pinlabels: [3V3, GND, D0, D1, D2, D4, D5, D6, D7]
+    notes: All listed GPIO pins are 3.3 V logic. Power the board through USB.
+  A0PORT:
+    type: NodeMCU ADC input
+    pincount: 1
+    pinlabels: [A0]
+  MUX:
+    type: CD74HC4067 breakout
+    pincount: 10
+    pinlabels: [VCC, GND, EN, SIG, S0, S1, S2, S3, C0, C1]
+  JOY:
+    type: 5-pin analog joystick module
+    pincount: 5
+    pinlabels: [VCC, VRX, VRY, SW, GND]
+  OLED:
+    type: 128x64 I2C OLED
+    subtype: SSD1306, 0x3C
+    pincount: 4
+    pinlabels: [VCC, GND, SCL, SDA]
+  PWR3:
+    type: insulated 4-wire solder splice
+    pincount: 1
+    pinlabels: [3V3]
+  PGND:
+    type: insulated 5-wire solder splice
+    pincount: 1
+    pinlabels: [GND]
+
+cables:
+  POWER:
+    gauge: 24 AWG
+    colors: [RD, BK]
+    wirecount: 2
+    length: 0.15 m
+  DISTRIBUTION_3V3:
+    gauge: 24 AWG
+    colors: [RD, RD, RD]
+    wirecount: 3
+    length: 0.1 m
+  DISTRIBUTION_GND:
+    gauge: 24 AWG
+    colors: [BK, BK, BK, BK, BK, BK]
+    wirecount: 6
+    length: 0.1 m
+  ADC:
+    gauge: 24 AWG
+    colors: [GN]
+    wirecount: 1
+    length: 0.15 m
+  JOYSTICK:
+    gauge: 24 AWG
+    colors: [YE, BU]
+    wirecount: 2
+    length: 0.15 m
+  SWITCH:
+    gauge: 24 AWG
+    colors: [WH]
+    wirecount: 1
+    length: 0.05 m
+  SELECT:
+    gauge: 24 AWG
+    colors: [OG, YE, GN, BU]
+    wirecount: 4
+    length: 0.15 m
+  I2C:
+    gauge: 24 AWG
+    colors: [YE, GN]
+    wirecount: 2
+    length: 0.15 m
+
+connections:
+  -
+    - ESP: 3V3
+    - POWER: 1
+    - PWR3: 3V3
+  -
+    - ESP: GND
+    - POWER: 2
+    - PGND: GND
+  -
+    - PWR3: 3V3
+    - DISTRIBUTION_3V3: 1
+    - MUX: VCC
+  -
+    - PWR3: 3V3
+    - DISTRIBUTION_3V3: 2
+    - JOY: VCC
+  -
+    - PWR3: 3V3
+    - DISTRIBUTION_3V3: 3
+    - OLED: VCC
+  -
+    - PGND: GND
+    - DISTRIBUTION_GND: 1
+    - MUX: GND
+  -
+    - PGND: GND
+    - DISTRIBUTION_GND: 2
+    - MUX: EN
+  -
+    - PGND: GND
+    - DISTRIBUTION_GND: 3
+    - JOY: GND
+  -
+    - PGND: GND
+    - DISTRIBUTION_GND: 4
+    - OLED: GND
+  -
+    - MUX: SIG
+    - ADC: 1
+    - A0PORT: A0
+  -
+    - JOY: VRX
+    - JOYSTICK: 1
+    - MUX: C0
+  -
+    - JOY: VRY
+    - JOYSTICK: 2
+    - MUX: C1
+  -
+    - JOY: SW
+    - SWITCH: 1
+    - ESP: D4
+  -
+    - ESP: D5
+    - SELECT: 1
+    - MUX: S0
+  -
+    - ESP: D6
+    - SELECT: 2
+    - MUX: S1
+  -
+    - ESP: D7
+    - SELECT: 3
+    - MUX: S2
+  -
+    - ESP: D0
+    - SELECT: 4
+    - MUX: S3
+  -
+    - ESP: D1
+    - I2C: 1
+    - OLED: SCL
+  -
+    - ESP: D2
+    - I2C: 2
+    - OLED: SDA
+
+metadata:
+  title: Wireless ESP8266 Joystick Mouse
+  pn: JOY-MOUSE-01
+  company: Ridgeline
+  notes: |
+    Keep every signal at 3.3 V. EN is tied low to enable the multiplexer.
+    The joystick SW connection uses ESP8266 D4 and its internal pull-up.
+    Connect the Raspberry Pi over Wi-Fi; it has no GPIO or USB wiring here.

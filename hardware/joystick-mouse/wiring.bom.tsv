@@ -1,0 +1,13 @@
+Id	Description	Qty	Unit	Designators
+1	Cable, 1 x 24 AWG	0.2	m	ADC, SWITCH
+2	Cable, 2 x 24 AWG	0.45	m	I2C, JOYSTICK, POWER
+3	Cable, 3 x 24 AWG	0.1	m	DISTRIBUTION_3V3
+4	Cable, 4 x 24 AWG	0.15	m	SELECT
+5	Cable, 6 x 24 AWG	0.1	m	DISTRIBUTION_GND
+6	Connector, 128x64 I2C OLED, SSD1306, 0x3C, 4 pins	1		OLED
+7	Connector, 5-pin analog joystick module, 5 pins	1		JOY
+8	Connector, CD74HC4067 breakout, 10 pins	1		MUX
+9	Connector, NodeMCU ADC input, 1 pins	1		A0PORT
+10	Connector, NodeMCU ESP8266, ESP-12E / ESP-12F development board, 9 pins	1		ESP
+11	Connector, insulated 4-wire solder splice, 1 pins	1		PWR3
+12	Connector, insulated 5-wire solder splice, 1 pins	1		PGND
