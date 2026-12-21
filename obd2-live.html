@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#071019">
+    <title>Ridgeline Live OBD-II</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="styles.css?v=15">
+  </head>
+  <body class="obd-live-page">
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="index.html">Ridgeline</a>
+        <nav class="topnav" aria-label="Primary">
+          <a href="index.html#viewer">Vehicle Map</a>
+          <a href="diagnostics.html">Diagnostics</a>
+          <a href="maintenance.html">Service</a>
+        </nav>
+        <div class="topbar-actions">
+          <a class="header-nav-button" href="index.html">Home</a>
+          <button class="search-button" type="button" data-open-search>Search</button>
+        </div>
+      </header>
+
+      <main class="obd-live-main">
+        <section class="obd-live-hero" data-home-obd data-state="offline" aria-live="polite">
+          <div class="obd-live-head">
+            <div>
+              <p class="eyebrow">Wireless Truck Telemetry</p>
+              <h1>Live OBD-II</h1>
+              <p>Read-only data from your Ridgeline over Wi-Fi.</p>
+            </div>
+            <div class="obd-live-state">
+              <span class="home-obd-dot" aria-hidden="true"></span>
+              <div>
+                <strong data-home-obd-state>Waiting</strong>
+                <small data-home-obd-message>Connecting to the ESP8266 bridge</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="obd-gauge-grid">
+            <article class="obd-gauge obd-gauge-primary">
+              <span>Engine speed</span>
+              <strong data-obd-value="rpm">—</strong>
+              <small>RPM</small>
+              <meter data-obd-meter="rpm" min="0" max="6500" value="0"></meter>
+            </article>
+            <article class="obd-gauge obd-gauge-primary">
+              <span>Vehicle speed</span>
+              <strong data-obd-value="speed">—</strong>
+              <small>MPH</small>
+              <meter data-obd-meter="speed" min="0" max="120" value="0"></meter>
+            </article>
+            <article class="obd-gauge">
+              <span>Coolant temperature</span>
+              <strong data-obd-value="coolant">—</strong>
+              <small>°F</small>
+              <meter data-obd-meter="coolant" min="-40" max="260" value="-40"></meter>
+            </article>
+            <article class="obd-gauge">
+              <span>Throttle position</span>
+              <strong data-obd-value="throttle">—</strong>
+              <small>%</small>
+              <meter data-obd-meter="throttle" min="0" max="100" value="0"></meter>
+            </article>
+            <article class="obd-gauge">
+              <span>Fuel level</span>
+              <strong data-obd-value="fuel">—</strong>
+              <small>%</small>
+              <meter data-obd-meter="fuel" min="0" max="100" value="0"></meter>
+            </article>
+            <article class="obd-gauge">
+              <span>Battery</span>
+              <strong data-obd-value="voltage">—</strong>
+              <small>V</small>
+              <meter data-obd-meter="voltage" min="9" max="16" value="9"></meter>
+            </article>
+          </div>
+
+          <div class="obd-live-detail-grid">
+            <article>
+              <span>Check engine light</span>
+              <strong data-obd-value="mil">—</strong>
+              <small>MIL and stored fault count</small>
+            </article>
+            <article>
+              <span>Vehicle VIN</span>
+              <strong data-obd-value="vin">Reading…</strong>
+              <small>Verified through OBD-II</small>
+            </article>
+            <article>
+              <span>Vehicle</span>
+              <strong>2019 Ridgeline RTL-T</strong>
+              <small>3.5L V6 · 2WD</small>
+            </article>
+            <article>
+              <span>Calculated engine load</span>
+              <strong data-obd-value="engine-load">—</strong>
+              <small>% load</small>
+            </article>
+            <article>
+              <span>Absolute load / throttle command</span>
+              <strong data-obd-value="absolute-load">—</strong>
+              <small>% / accelerator</small>
+              <span data-obd-value="accelerator-d-summary">—</span>
+            </article>
+            <article>
+              <span>Ignition timing</span>
+              <strong data-obd-value="timing">—</strong>
+              <small>degrees advance</small>
+            </article>
+            <article>
+              <span>Short fuel trim bank 1 / bank 2</span>
+              <strong><span data-obd-value="fuel-trim-1">—</span> / <span data-obd-value="fuel-trim-2">—</span></strong>
+              <small>% trim correction</small>
+            </article>
+            <article>
+              <span>Long fuel trim bank 1 / bank 2</span>
+              <strong><span data-obd-value="fuel-trim-1-long">—</span> / <span data-obd-value="fuel-trim-2-long">—</span></strong>
+              <small>% learned correction</small>
+            </article>
+            <article>
+              <span>Secondary short fuel trim bank 1 / bank 2</span>
+              <strong><span data-obd-value="fuel-trim-1-secondary">—</span> / <span data-obd-value="fuel-trim-2-secondary">—</span></strong>
+              <small>% secondary sensor trim</small>
+            </article>
+            <article>
+              <span>Secondary long fuel trim bank 1 / bank 2</span>
+              <strong><span data-obd-value="fuel-trim-1-secondary-long">—</span> / <span data-obd-value="fuel-trim-2-secondary-long">—</span></strong>
+              <small>% secondary learned correction</small>
+            </article>
+            <article>
+              <span>Commanded air/fuel equivalence</span>
+              <strong data-obd-value="fuel-air">—</strong>
+              <small>lambda</small>
+            </article>
+            <article>
+              <span>Fuel control state</span>
+              <strong data-obd-value="fuel-system">—</strong>
+              <small>PCM fuel-system status</small>
+            </article>
+            <article>
+              <span>Fuel type</span>
+              <strong data-obd-value="fuel-type">—</strong>
+              <small>ECU-reported fuel</small>
+            </article>
+            <article>
+              <span>MAP / barometric pressure</span>
+              <strong><span data-obd-value="map">—</span> / <span data-obd-value="barometric">—</span></strong>
+              <small>kPa</small>
+            </article>
+            <article>
+              <span>Fuel rail pressure</span>
+              <strong data-obd-value="fuel-rail">—</strong>
+              <small>kPa gauge</small>
+            </article>
+            <article>
+              <span>EVAP vapor pressure</span>
+              <strong data-obd-value="evap-pressure">—</strong>
+              <small>Pa</small>
+            </article>
+            <article>
+              <span>EGR command / error</span>
+              <strong><span data-obd-value="egr">—</span> / <span data-obd-value="egr-error">—</span></strong>
+              <small>% command / % error</small>
+            </article>
+            <article>
+              <span>EVAP purge command</span>
+              <strong data-obd-value="evap">—</strong>
+              <small>% commanded</small>
+            </article>
+            <article>
+              <span>Throttle command B</span>
+              <strong data-obd-value="throttle-b">—</strong>
+              <small>% absolute throttle</small>
+            </article>
+            <article>
+              <span>Bank 1 / bank 2 oxygen equivalence</span>
+              <strong><span data-obd-value="air-fuel-b1">—</span> / <span data-obd-value="air-fuel-b2">—</span></strong>
+              <small>air/fuel equivalence ratio</small>
+            </article>
+            <article>
+              <span>Bank 1 / bank 2 oxygen sensor voltage</span>
+              <strong><span data-obd-value="air-fuel-b1-voltage">—</span> / <span data-obd-value="air-fuel-b2-voltage">—</span></strong>
+              <small>sensor volts</small>
+            </article>
+            <article>
+              <span>Bank 1 sensor 2 oxygen / trim</span>
+              <strong><span data-obd-value="oxygen-b1s2-voltage">—</span> / <span data-obd-value="oxygen-b1s2-trim">—</span></strong>
+              <small>volts / % trim</small>
+            </article>
+            <article>
+              <span>Cat temperature bank 1 / bank 2</span>
+              <strong><span data-obd-value="catalyst-b1">—</span> / <span data-obd-value="catalyst-b2">—</span></strong>
+              <small>°F</small>
+            </article>
+            <article>
+              <span>Engine runtime</span>
+              <strong data-obd-value="runtime">—</strong>
+              <small>since engine start</small>
+            </article>
+            <article>
+              <span>Distance since codes cleared</span>
+              <strong data-obd-value="distance-since-codes">—</strong>
+              <small>miles</small>
+            </article>
+            <article>
+              <span>Warm-ups since codes cleared</span>
+              <strong data-obd-value="warmups">—</strong>
+              <small>completed warm-up cycles</small>
+            </article>
+            <article>
+              <span>Distance with MIL active</span>
+              <strong data-obd-value="distance-since-mil">—</strong>
+              <small>miles</small>
+            </article>
+            <article>
+              <span>Accelerator position D / E</span>
+              <strong><span data-obd-value="accelerator">—</span> / <span data-obd-value="accelerator-e">—</span></strong>
+              <small>% pedal sensor position</small>
+            </article>
+            <article>
+              <span>Oxygen sensors reported</span>
+              <strong data-obd-value="oxygen-sensors">—</strong>
+              <small>ECU sensor-location bitmap</small>
+            </article>
+            <article>
+              <span>Oxygen sensors / alternate convention</span>
+              <strong data-obd-value="oxygen-sensors-mode">—</strong>
+              <small>Mode 01 PID 19 locations</small>
+            </article>
+            <article>
+              <span>OBD compliance standard</span>
+              <strong data-obd-value="obd-standard">—</strong>
+              <small>ECU-reported OBD class</small>
+            </article>
+            <article>
+              <span>Readiness monitor status</span>
+              <strong data-obd-value="monitor-status">—</strong>
+              <small>Mode 01 PID 41 raw monitor bits</small>
+            </article>
+            <article>
+              <span>Extended monitor status</span>
+              <strong data-obd-value="monitor-extended">—</strong>
+              <small>Mode 01 PID 9F raw records</small>
+            </article>
+            <article>
+              <span>PCM calibration ID</span>
+              <strong data-obd-value="calibration">Reading…</strong>
+              <small>Mode 09 calibration identifier</small>
+            </article>
+            <article>
+              <span>Calibration verification</span>
+              <strong data-obd-value="cvn">Reading…</strong>
+              <small>CVN hexadecimal value</small>
+            </article>
+          </div>
+          <p class="home-obd-updated" data-home-obd-updated>No sample yet</p>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="shared-ui.js"></script>
+    <script type="module" src="home-obd.js?v=9"></script>
+  </body>
+</html>

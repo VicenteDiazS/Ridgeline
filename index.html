@@ -13,7 +13,7 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="favicon-32x32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="assets/icons/ridgeline-icon-180.png" />
-    <link rel="stylesheet" href="styles.css?v=11" />
+    <link rel="stylesheet" href="styles.css?v=15" />
     <link rel="stylesheet" href="trunk-access.css" />
     <script type="importmap">
       {
@@ -33,6 +33,7 @@
           <a href="#systems">Zones</a>
           <a href="#technical">Specs</a>
           <a href="#references">Sources</a>
+          <a href="obd2-live.html">Live OBD2</a>
         </nav>
         <div class="topbar-actions">
           <a class="header-nav-button" href="index.html#viewer" data-nav-icon="map" aria-label="Open vehicle map" title="Vehicle map">Map</a>
@@ -117,6 +118,40 @@
               <div id="truck-view" aria-label="Interactive 3D truck viewer"></div>
               <div id="hotspot-layer" class="hotspot-layer" aria-hidden="false"></div>
               <div id="viewer-status" class="viewer-status" hidden></div>
+              <section class="home-obd-card home-obd-summary home-obd-floating" data-home-obd data-state="offline" aria-labelledby="home-obd-title">
+                <div class="home-obd-head">
+                  <div class="home-obd-status">
+                    <span class="home-obd-dot" aria-hidden="true"></span>
+                    <strong data-home-obd-state>Waiting</strong>
+                    <small data-home-obd-message>Connecting</small>
+                  </div>
+                  <p class="eyebrow" id="home-obd-title">Live OBD-II</p>
+                  <a class="utility-link utility-link-strong" href="obd2-live.html">Open Live Data</a>
+                </div>
+                <div class="home-obd-grid">
+                  <div><span>Engine</span><strong data-obd-value="rpm">—</strong><small>rpm</small></div>
+                  <div><span>Speed</span><strong data-obd-value="speed">—</strong><small>mph</small></div>
+                  <div><span>Coolant</span><strong data-obd-value="coolant">—</strong><small>°F</small></div>
+                  <div><span>Throttle</span><strong data-obd-value="throttle">—</strong><small>%</small></div>
+                  <div class="home-obd-fuel" data-fuel-gauge>
+                    <span>Fuel level</span>
+                    <strong data-obd-value="fuel">—</strong><small>% full</small>
+                    <div class="home-obd-fuel-meter" role="progressbar" aria-label="Fuel level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <span data-obd-fuel-fill></span>
+                    </div>
+                  </div>
+                  <div class="home-obd-battery" data-battery-gauge>
+                    <span>Battery voltage</span>
+                    <strong data-obd-value="voltage">—</strong><small>volts</small>
+                    <div class="home-obd-battery-meter" role="progressbar" aria-label="Battery voltage" aria-valuemin="10" aria-valuemax="16" aria-valuenow="10">
+                      <span data-obd-battery-fill></span>
+                    </div>
+                  </div>
+                  <div><span>Check engine</span><strong data-obd-value="mil">—</strong><small>MIL</small></div>
+                  <div class="home-obd-vin"><span>VIN</span><strong data-obd-value="vin">Reading…</strong><small>verified</small></div>
+                </div>
+                <p class="home-obd-updated" data-home-obd-updated>No sample yet</p>
+              </section>
             </div>
 
             <nav class="home-drive-links" aria-label="Start here">
@@ -716,6 +751,7 @@
     <script type="module" src="shared-ui.js"></script>
     <script type="module" src="agent-status.js"></script>
     <script type="module" src="model-gallery.js"></script>
+    <script type="module" src="home-obd.js?v=9"></script>
     <script type="module" src="script.js?v=20"></script>
   </body>
 </html>

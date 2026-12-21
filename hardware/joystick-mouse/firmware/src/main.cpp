@@ -16,6 +16,7 @@ namespace {
 constexpr char kAccessPointName[] = "Ridgeline-Joystick";
 constexpr char kAccessPointPassword[] = "wireless-mouse";
 constexpr uint16_t kBroadcastPort = 42100;
+constexpr uint16_t kRegistrationPort = 42101;
 
 constexpr uint8_t kMuxS0Pin = 14;  // D5
 constexpr uint8_t kMuxS1Pin = 12;  // D6
@@ -29,14 +30,17 @@ constexpr uint8_t kOledSclPin = 5;  // D1
 constexpr uint8_t kAxisXChannel = 1;
 constexpr uint8_t kAxisYChannel = 0;
 constexpr uint8_t kPacketSize = 12;
-constexpr uint16_t kDeadZone = 60;
+constexpr uint16_t kDeadZone = 24;
 constexpr uint16_t kSamplePeriodMs = 5;
 constexpr uint16_t kDisplayPeriodMs = 16;
-constexpr uint16_t kPacketPeriodMs = 20;
+constexpr uint16_t kPacketPeriodMs = 10;
 constexpr uint8_t kCalibrationSamples = 32;
 
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 WiFiUDP udp;
+WiFiUDP registrationUdp;
+IPAddress mouseAddress;
+bool mouseAddressKnown = false;
 
 uint32_t lastSampleMs = 0;
 uint32_t lastDisplayMs = 0;
@@ -52,10 +56,12 @@ uint8_t calibrationCount = 0;
 int16_t lastDeltaX = 0;
 int16_t lastDeltaY = 0;
 bool lastPressed = false;
+bool lastSentPressed = false;
 bool displayReady = false;
 bool accessPointMode = true;
 bool networkReady = false;
 bool joystickConnected = false;
+bool calibrationComplete = false;
 uint16_t lastRawX = 0;
 uint16_t lastRawY = 0;
 int16_t trailX[3] = {64, 64, 64};
@@ -96,12 +102,16 @@ void sendPacket(int16_t deltaX, int16_t deltaY, bool pressed) {
   packet[10] = pressed ? 1 : 0;
   packet[11] = crc8(packet, kPacketSize - 1);
 
-  uint32_t localAddress = WiFi.localIP();
-  uint32_t subnetMask = WiFi.subnetMask();
-  IPAddress broadcast =
-      accessPointMode ? IPAddress(192, 168, 4, 255)
-                      : IPAddress((localAddress & subnetMask) | ~subnetMask);
-  udp.beginPacket(broadcast, kBroadcastPort);
+  if (mouseAddressKnown) {
+    udp.beginPacket(mouseAddress, kBroadcastPort);
+  } else {
+    uint32_t localAddress = WiFi.localIP();
+    uint32_t subnetMask = WiFi.subnetMask();
+    IPAddress broadcast =
+        accessPointMode ? IPAddress(192, 168, 4, 255)
+                        : IPAddress((localAddress & subnetMask) | ~subnetMask);
+    udp.beginPacket(broadcast, kBroadcastPort);
+  }
   udp.write(packet, sizeof(packet));
   udp.endPacket();
   ++sequenceNumber;
@@ -123,18 +133,10 @@ void drawDisplay() {
 
   display.clearDisplay();
   display.drawRoundRect(0, 0, 128, 64, 3, SSD1306_WHITE);
-  const int32_t rangeX = smoothedX >= centerX ? 1023 - centerX : centerX;
-  const int32_t rangeY = smoothedY >= centerY ? 1023 - centerY : centerY;
-  const int32_t offsetX =
-      rangeX > 0 ? ((static_cast<int32_t>(smoothedX) - centerX) * 76) / rangeX
-                 : 0;
-  const int32_t offsetY =
-      rangeY > 0 ? ((static_cast<int32_t>(smoothedY) - centerY) * 36) / rangeY
-                 : 0;
-  const int16_t intendedX = 64 - static_cast<int16_t>(offsetX);
-  const int16_t intendedY = 32 + static_cast<int16_t>(offsetY);
-  const int16_t crosshairX = constrain(intendedX, 6, 121);
-  const int16_t crosshairY = constrain(intendedY, 8, 55);
+  const int16_t crosshairX =
+      121 - static_cast<int16_t>((static_cast<int32_t>(lastRawX) * 115) / 1023);
+  const int16_t crosshairY =
+      8 + static_cast<int16_t>((static_cast<int32_t>(lastRawY) * 47) / 1023);
 
   for (int8_t index = 2; index >= 0; --index) {
     const int16_t radius = index + 1;
@@ -160,26 +162,23 @@ void drawDisplay() {
   trailY[0] = crosshairY;
 
   const bool animate = (millis() / 120) % 2 == 0;
-  const uint8_t barX =
-      static_cast<uint8_t>(constrain(std::abs(intendedX - crosshairX), 1, 18));
-  const uint8_t barY =
-      static_cast<uint8_t>(constrain(std::abs(intendedY - crosshairY), 1, 14));
-  if (intendedX < 6) {
-    display.fillRect(1, crosshairY - barY / 2, 2, barY + 1, SSD1306_WHITE);
+  const uint8_t barX = static_cast<uint8_t>(18 - (lastRawX * 18 / 1023));
+  if (lastRawX >= 1010) {
+    display.fillRect(1, crosshairY - 7, 2, 15, SSD1306_WHITE);
     display.fillTriangle(5, crosshairY - 4, 5, crosshairY + 4,
                          animate ? 1 : 3, crosshairY, SSD1306_WHITE);
-  } else if (intendedX > 121) {
-    display.fillRect(125, crosshairY - barY / 2, 2, barY + 1,
+  } else if (lastRawX <= 13) {
+    display.fillRect(125, crosshairY - 7, 2, 15,
                      SSD1306_WHITE);
     display.fillTriangle(123, crosshairY - 4, 123, crosshairY + 4,
                          animate ? 127 : 125, crosshairY, SSD1306_WHITE);
   }
-  if (intendedY < 8) {
+  if (lastRawY <= 13) {
     display.fillRect(crosshairX - barX / 2, 1, barX + 1, 2,
                      SSD1306_WHITE);
     display.fillTriangle(crosshairX - 4, 5, crosshairX + 4, 5, crosshairX,
                          animate ? 1 : 3, SSD1306_WHITE);
-  } else if (intendedY > 55) {
+  } else if (lastRawY >= 1010) {
     display.fillRect(crosshairX - barX / 2, 61, barX + 1, 2,
                      SSD1306_WHITE);
     display.fillTriangle(crosshairX - 4, 59, crosshairX + 4, 59, crosshairX,
@@ -235,6 +234,17 @@ void startNetwork() {
 }
 
 void updateNetwork() {
+  const int registrationSize = registrationUdp.parsePacket();
+  if (registrationSize == 4) {
+    char request[4];
+    registrationUdp.read(request, sizeof(request));
+    if (memcmp(request, "RPM1", sizeof(request)) == 0) {
+      mouseAddress = registrationUdp.remoteIP();
+      mouseAddressKnown = true;
+      Serial.printf("Pi receiver registered at %s\n",
+                    mouseAddress.toString().c_str());
+    }
+  }
   if (accessPointMode) {
     return;
   }
@@ -257,28 +267,17 @@ void sampleJoystick() {
   const bool pressed = digitalRead(kSwitchPin) == LOW;
   lastRawX = rawX;
   lastRawY = rawY;
-  if (calibrationCount == 0 && (rawX < 100 || rawX > 923 ||
-                                rawY < 100 || rawY > 923)) {
+  if (!calibrationComplete && calibrationCount == 0 &&
+      (rawX < 100 || rawX > 923 || rawY < 100 || rawY > 923)) {
     Serial.printf("Axis check: X=%u Y=%u; expected both between 100 and 923\n",
                   rawX, rawY);
   }
-  joystickConnected =
-      rawX >= 100 && rawX <= 923 && rawY >= 100 && rawY <= 923;
-  if (!joystickConnected) {
-    calibrationCount = 0;
-    calibrationX = 0;
-    calibrationY = 0;
-    lastDeltaX = 0;
-    lastDeltaY = 0;
-    lastPressed = false;
-    if (millis() - lastPacketMs >= kPacketPeriodMs) {
-      lastPacketMs = millis();
-      sendPacket(0, 0, false);
-    }
-    return;
-  }
+  joystickConnected = true;
 
   if (calibrationCount < kCalibrationSamples) {
+    if (rawX < 100 || rawX > 923 || rawY < 100 || rawY > 923) {
+      return;
+    }
     calibrationX += rawX;
     calibrationY += rawY;
     ++calibrationCount;
@@ -287,6 +286,7 @@ void sampleJoystick() {
     if (calibrationCount == kCalibrationSamples) {
       centerX = static_cast<uint16_t>(calibrationX / kCalibrationSamples);
       centerY = static_cast<uint16_t>(calibrationY / kCalibrationSamples);
+      calibrationComplete = true;
       Serial.printf("Calibrated center X=%u Y=%u\n", centerX, centerY);
     }
     return;
@@ -295,13 +295,24 @@ void sampleJoystick() {
   smoothedX = (smoothedX + rawX) / 2.0f;
   smoothedY = (smoothedY + rawY) / 2.0f;
   lastDeltaX =
-      applyDeadZone(static_cast<int32_t>(smoothedX) - static_cast<int32_t>(centerX));
+      applyDeadZone(rawX - static_cast<int32_t>(centerX));
   lastDeltaY =
-      applyDeadZone(static_cast<int32_t>(smoothedY) - static_cast<int32_t>(centerY));
+      applyDeadZone(rawY - static_cast<int32_t>(centerY));
+  if (std::abs(rawX - static_cast<int32_t>(centerX)) <= kDeadZone &&
+      std::abs(rawY - static_cast<int32_t>(centerY)) <= kDeadZone) {
+    centerX = static_cast<uint16_t>(
+        (static_cast<uint32_t>(centerX) * 31 + rawX) / 32);
+    centerY = static_cast<uint16_t>(
+        (static_cast<uint32_t>(centerY) * 31 + rawY) / 32);
+  }
   lastPressed = pressed;
-  if (millis() - lastPacketMs >= kPacketPeriodMs) {
+  const int16_t packetX = -lastDeltaX;
+  const bool clickChanged = lastPressed != lastSentPressed;
+  if (clickChanged ||
+      millis() - lastPacketMs >= kPacketPeriodMs) {
     lastPacketMs = millis();
-    sendPacket(-lastDeltaX, lastDeltaY, lastPressed);
+    lastSentPressed = lastPressed;
+    sendPacket(packetX, lastDeltaY, lastPressed);
   }
 }
 
@@ -342,6 +353,7 @@ void setup() {
   startNetwork();
 
   udp.begin(kBroadcastPort);
+  registrationUdp.begin(kRegistrationPort);
   delay(500);
 }
 

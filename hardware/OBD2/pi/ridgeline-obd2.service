@@ -1,0 +1,14 @@
+[Unit]
+Description=Ridgeline wireless OBD-II telemetry API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/vd/projects/rasp1/Ridgeline/hardware/OBD2/pi
+ExecStart=/usr/bin/python3 /home/vd/projects/rasp1/Ridgeline/hardware/OBD2/pi/obd2_api.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

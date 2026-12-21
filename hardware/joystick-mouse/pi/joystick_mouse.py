@@ -17,8 +17,11 @@ from typing import Final
 MAGIC: Final = b"RJM\x01"
 PACKET: Final = struct.Struct("<4sHhhBB")
 DEFAULT_PORT: Final = 42100
-DEFAULT_SENSITIVITY: Final = 0.12
+REGISTRATION_PORT: Final = 42101
+REGISTRATION_PACKET: Final = b"RPM1"
+DEFAULT_SENSITIVITY: Final = 0.012
 DEFAULT_TIMEOUT: Final = 0.35
+MOTION_TICK_SECONDS: Final = 0.008
 
 EV_SYN: Final = 0
 EV_KEY: Final = 1
@@ -83,6 +86,12 @@ def decode_ethernet_packet(frame: bytes, port: int) -> JoystickPacket | None:
     return decode_packet(payload)
 
 
+def ethernet_source(frame: bytes) -> str | None:
+    if len(frame) < 34 or frame[12:14] != ETHERNET_IP:
+        return None
+    return socket.inet_ntoa(frame[26:30])
+
+
 class VirtualMouse:
     def __init__(self) -> None:
         self.fd = os.open("/dev/uinput", os.O_WRONLY | os.O_NONBLOCK)
@@ -137,28 +146,63 @@ class MouseBridge:
         self.last_pressed = False
         self.remainder_x = 0.0
         self.remainder_y = 0.0
+        self.velocity_x = 0.0
+        self.velocity_y = 0.0
+        self.last_motion_at = 0.0
 
     def process(self, packet: JoystickPacket, now: float) -> None:
         self.last_packet_at = now
-        dx_total = packet.x * self.sensitivity + self.remainder_x
-        dy_total = packet.y * self.sensitivity + self.remainder_y
-        dx = int(dx_total)
-        dy = int(dy_total)
-        self.remainder_x = dx_total - dx
-        self.remainder_y = dy_total - dy
+        ideal_x = self._accelerated_delta(packet.x)
+        ideal_y = self._accelerated_delta(packet.y)
+        self.remainder_x += ideal_x
+        self.remainder_y += ideal_y
+        dx = int(self.remainder_x)
+        dy = int(self.remainder_y)
+        self.remainder_x -= dx
+        self.remainder_y -= dy
+        self.velocity_x = ideal_x * 100.0 * 0.20
+        self.velocity_y = ideal_y * 100.0 * 0.20
+        self.last_motion_at = now
         click_change = packet.pressed if packet.pressed != self.last_pressed else None
         self.mouse.update(dx, dy, click_change)
         self.last_pressed = packet.pressed
 
+    def _accelerated_delta(self, value: int) -> float:
+        magnitude = abs(value)
+        if magnitude == 0:
+            return 0.0
+        acceleration = 1.0 + min(magnitude, 500) / 1500.0
+        return value * self.sensitivity * acceleration
+
+    def tick(self, now: float) -> None:
+        if self.last_motion_at == 0.0:
+            self.last_motion_at = now
+            return
+        elapsed = now - self.last_motion_at
+        if elapsed < MOTION_TICK_SECONDS or (
+            self.velocity_x == 0.0 and self.velocity_y == 0.0
+        ):
+            return
+        self.remainder_x += self.velocity_x * elapsed
+        self.remainder_y += self.velocity_y * elapsed
+        dx = int(self.remainder_x)
+        dy = int(self.remainder_y)
+        self.remainder_x -= dx
+        self.remainder_y -= dy
+        self.mouse.update(dx, dy)
+        self.last_motion_at = now
+
     def expire(self, now: float) -> None:
         if not self.last_packet_at or now - self.last_packet_at <= self.timeout:
             return
-        self.remainder_x = 0.0
-        self.remainder_y = 0.0
         if self.last_pressed:
             self.mouse.update(0, 0, False)
             self.last_pressed = False
         self.last_packet_at = 0.0
+        self.velocity_x = 0.0
+        self.velocity_y = 0.0
+        self.remainder_x = 0.0
+        self.remainder_y = 0.0
 
 
 def run(port: int, sensitivity: float, timeout: float) -> None:
@@ -166,29 +210,47 @@ def run(port: int, sensitivity: float, timeout: float) -> None:
     bridge = MouseBridge(mouse, sensitivity, timeout)
     receiver = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.htons(ETH_P_ALL))
     receiver.bind(("wlan0", 0))
+    receiver.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 262144)
+    registration = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     logging.info("Listening for joystick packets on UDP port %d", port)
     last_movement_log = 0.0
+    last_registration_at = 0.0
     try:
         while True:
-            readable, _, _ = select.select([receiver], [], [], timeout / 2)
+            readable, _, _ = select.select([receiver], [], [], MOTION_TICK_SECONDS)
             now = time.monotonic()
             if readable:
-                frame = receiver.recv(2048)
-                packet = decode_ethernet_packet(frame, port)
-                if packet is None:
-                    continue
-                bridge.process(packet, now)
-                if (packet.x or packet.y or packet.pressed) and now - last_movement_log >= 0.5:
-                    logging.debug(
-                        "Joystick input X=%d Y=%d click=%s",
-                        packet.x,
-                        packet.y,
-                        packet.pressed,
-                    )
-                    last_movement_log = now
+                while True:
+                    try:
+                        frame = receiver.recv(2048, socket.MSG_DONTWAIT)
+                    except BlockingIOError:
+                        break
+                    packet = decode_ethernet_packet(frame, port)
+                    if packet is None:
+                        continue
+                    source = ethernet_source(frame)
+                    if source is not None and now - last_registration_at >= 1.0:
+                        registration.sendto(
+                            REGISTRATION_PACKET, (source, REGISTRATION_PORT)
+                        )
+                        last_registration_at = now
+                    bridge.process(packet, now)
+                    if (
+                        (packet.x or packet.y or packet.pressed)
+                        and now - last_movement_log >= 0.5
+                    ):
+                        logging.debug(
+                            "Joystick input X=%d Y=%d click=%s",
+                            packet.x,
+                            packet.y,
+                            packet.pressed,
+                        )
+                        last_movement_log = now
+            bridge.tick(time.monotonic())
             bridge.expire(time.monotonic())
     finally:
         receiver.close()
+        registration.close()
         mouse.close()
 
 

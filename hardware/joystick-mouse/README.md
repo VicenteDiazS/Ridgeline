@@ -83,13 +83,19 @@ sudo journalctl -u ridgeline-joystick -f
 Once the service is running, a 3.3 V joystick movement should move the pointer
 and pressing the stick should produce a left click. Run the service with
 `--sensitivity` in `joystick_mouse.service` if pointer speed needs adjustment;
-the default is `0.12`.
+the default is `0.012` with gentle analog acceleration for precise control.
 
 ## Packet behavior
 
 The ESP samples at 200 Hz and refreshes the OLED at about 60 Hz. It filters the
-joystick with one sample of latency, removes a 60-count dead zone, and
-broadcasts 12-byte CRC-protected packets at 50 Hz. Radio transmission is
-rate-limited independently so it cannot interrupt display motion. The Pi rejects malformed packets
-and releases the mouse button if packets stop for 350 ms. The OLED displays a
-small pulsing edge meter when the crosshair is pushed beyond the screen.
+joystick with minimal latency, removes a 24-count dead zone, and
+broadcasts 12-byte CRC-protected packets at a fixed 100 Hz. Radio transmission
+is
+rate-limited independently so it cannot interrupt display motion. The Pi uses
+acceleration and immediate integer event rounding for responsive movement. It rejects malformed packets
+and releases the mouse button if packets stop for 350 ms. The OLED maps raw joystick position directly to the screen and displays a small
+Between ESP packets, the Pi interpolates the held velocity at 125 Hz so pointer
+motion remains continuous. Adaptive neutral calibration runs only inside the
+dead zone, preventing center drift without slowing intentional movement. The OLED maps raw joystick position directly to the screen and displays a small
+pulsing edge indicator at the physical limit. ADC extremes do not reset
+calibration, so the crosshair never requires recentering to resume.

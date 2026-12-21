@@ -1,4 +1,4 @@
-const CACHE_NAME = "ridgeline-console-v506";
+const CACHE_NAME = "ridgeline-console-v516";
 // Bump this version when model or texture assets change.
 const MODEL_CACHE_NAME = "ridgeline-models-v1";
 const CACHE_PREFIX = "ridgeline-console-";
@@ -12,6 +12,7 @@ const CORE_ASSETS = [
   "./trunk-studio.js",
   "./",
   "./index.html",
+  "./obd2-live.html",
   "./start.html",
   "./manual.html",
   "./manual-manifest.json",
@@ -36,6 +37,7 @@ const CORE_ASSETS = [
   "./anton.html",
   "./ask-anton.html",
   "./styles.css",
+  "./home-obd.js",
   "./script.js",
   "./engine-viewer.js",
   "./engine-part-data.js",

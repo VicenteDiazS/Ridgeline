@@ -61,12 +61,29 @@ class PacketTests(unittest.TestCase):
 
 
 class BridgeTests(unittest.TestCase):
-    def test_mouse_updates_and_accumulates_fractional_movement(self) -> None:
+    def test_mouse_updates_on_small_movement(self) -> None:
         mouse = FakeMouse()
         bridge = MouseBridge(mouse, sensitivity=0.25)
         bridge.process(JoystickPacket(1, 2, -2, False), 1.0)
         bridge.process(JoystickPacket(2, 2, -2, True), 1.1)
         self.assertEqual(mouse.events, [(0, 0, None), (1, -1, True)])
+
+    def test_small_movement_produces_an_immediate_event(self) -> None:
+        mouse = FakeMouse()
+        bridge = MouseBridge(mouse, sensitivity=0.16)
+        bridge.process(JoystickPacket(1, 4, -4, False), 1.0)
+        dx, dy, _ = mouse.events[-1]
+        self.assertGreaterEqual(dx, 0)
+        self.assertLessEqual(dy, 0)
+
+    def test_default_sensitivity_accumulates_small_input(self) -> None:
+        mouse = FakeMouse()
+        bridge = MouseBridge(mouse)
+        bridge.process(JoystickPacket(1, 1, -1, False), 1.0)
+        self.assertEqual(mouse.events[-1][:2], (0, 0))
+        bridge.process(JoystickPacket(2, 100, -100, False), 1.1)
+        self.assertGreater(mouse.events[-1][0], 0)
+        self.assertLess(mouse.events[-1][1], 0)
 
     def test_timeout_releases_pressed_button(self) -> None:
         mouse = FakeMouse()
@@ -75,6 +92,14 @@ class BridgeTests(unittest.TestCase):
         bridge.expire(1.31)
         self.assertFalse(bridge.last_pressed)
         self.assertEqual(mouse.events[-1], (0, 0, False))
+
+    def test_motion_interpolates_between_network_packets(self) -> None:
+        mouse = FakeMouse()
+        bridge = MouseBridge(mouse)
+        bridge.process(JoystickPacket(1, 100, 0, False), 1.0)
+        bridge.tick(1.009)
+        self.assertGreaterEqual(mouse.events[-1][0], 0)
+        self.assertLessEqual(mouse.events[-1][0], 1)
 
 
 if __name__ == "__main__":
